@@ -1,6 +1,6 @@
 # 西瓜的家
 
-「西瓜的家」是一个面向《英雄联盟》玩家的个人工具站：包含海克斯大乱斗数据查询、多音源在线音乐坞、奇瑞车辆远程查看与个人主页等功能。前端基于 React 19 + Vite，后端是一个无框架的 Node.js HTTP 服务（`server.mjs`），负责聚合上游接口、处理登录会话与静态资源托管。
+「西瓜的家」是一个面向《英雄联盟》玩家的个人工具站：包含海克斯大乱斗数据查询、多音源在线音乐坞与个人主页等功能。前端基于 React 19 + Vite，后端是一个无框架的 Node.js HTTP 服务（`server.mjs`），负责聚合上游接口与静态资源托管。
 
 ## 技术栈
 
@@ -24,37 +24,15 @@ npm ci
 # 或 npm install
 ```
 
-### 3. 前端配置（`.env.production`）
+### 3. 环境变量
 
-前端通过 Vite 环境变量读取高德地图配置，用于登录页滑块验证：
-
-```dotenv
-VITE_AMAP_KEY=你的高德地图 Web 端 Key
-VITE_AMAP_SECURITY_CODE=你的高德安全密钥
-```
-
-`.env.production` 中的 `VITE_` 变量会被打包进前端产物，请使用仅限前端 Web 端使用的 Key，并配置域名白名单。
-
-### 4. 服务端密钥（`.env.local`）
-
-车辆相关接口需要奇瑞 App 的协议密钥。**不要提交真实密钥到仓库**，请在本机创建 `.env.local`（已在 `.gitignore` 中忽略），`server.mjs` 启动时会自动加载：
-
-```dotenv
-CHERY_NTSP_SECRET=
-CHERY_DTSP_SECRET=
-CHERY_STSP_SECRET=
-# 可选：登录会话签名密钥，不填会基于上面的密钥派生
-SESSION_SECRET=
-```
-
-其他可用环境变量：
+项目无需额外密钥即可在本地运行，仅支持通过环境变量调整后端监听端口：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `PORT` | `8000` | 后端服务监听端口 |
-| `SESSION_SECRET` | 自动派生 | 登录 Cookie 会话签名密钥 |
 
-### 5. 启动开发环境
+### 4. 启动开发环境
 
 需要同时启动后端与前端：
 
@@ -68,7 +46,7 @@ npm run dev
 
 Vite 已将 `/api` 代理到 `http://127.0.0.1:8000`。
 
-### 6. 构建与部署
+### 5. 构建与部署
 
 ```bash
 npm run build
@@ -81,8 +59,6 @@ npm run build
 # 部署后启动
 node server.mjs
 ```
-
-重新部署后端时需在运行环境中配置好 `.env.local` 中的三项 `CHERY_*_SECRET` 密钥。
 
 ## 功能模块划分
 
@@ -118,21 +94,15 @@ node server.mjs
 - **多音源聚合**：`server.mjs` 的 `/api/music/search`、`/api/music/stream`、`/api/music/lyrics`，支持 QQ 音乐、网易云音乐、酷我音乐三个公开来源，播放时自动匹配可用音源与歌词；仅提供在线试听，不提供下载。
 - **沉浸歌词舞台**：`src/components/lyrics-stage/LyricsStage.tsx`，全屏歌词可视化舞台，含底部灵动岛控制、风格切换器与舞台内播放列表面板；主题包括手写 Canvas 主题与移植自 Folia 的花火（hanabi）、绘光（lumiere）、雾笺（nebbia）等 Pixi 渲染主题，其中 Folia 移植代码位于 `src/folia/`（遵循原仓库 AGPL-3.0 许可）。
 
-### 3. 登录与车辆（`/login` 及主页车辆面板）
+### 3. 主页 / 个人中心（`/`）
 
-- **登录认证**：`src/pages/LoginPage.tsx`、`src/auth/AuthContext.tsx`，支持手机验证码登录、高德滑块验证（`src/components/login/AmapPanel.tsx`）与短信冷却；会话保存在服务端内存与加密的 HttpOnly Cookie 中。
-- **车辆接口**：`src/components/login/GaragePanel.tsx` 与 `/api/auth/*`、`/api/vehicles*` 接口，负责车辆列表、车况、权限与远程控制结果的转发。
-- 服务端对应接口：`/api/auth/sms/send`、`/api/auth/sms/login`、`/api/auth/me`、`/api/auth/logout`、`/api/vehicles`、`/api/vehicles/:id/:action`。
-
-### 4. 主页 / 个人中心（`/`）
-
-- `src/pages/ProfilePage.tsx`：主页展示天气、搜索最近查询的玩家、战绩卡片与车辆相关内容；`/api/weather`、`/api/hitokoto` 提供天气与一言数据。
+- `src/pages/ProfilePage.tsx`：主页展示天气、快捷入口与最近查询的玩家；`/api/weather`、`/api/hitokoto` 提供天气与一言数据。
 - 最近查询玩家缓存于 `src/hooks/useRecentPlayers.ts`。
 
-### 5. 公共层
+### 4. 公共层
 
 - **应用外壳**：`src/components/AppShell.tsx`，负责页面背景、站点布局与左上角固定返回按钮。
-- **接口封装**：`src/api/`（`client.ts`、`auth.ts`、`types.ts`），统一请求与类型定义。
+- **接口封装**：`src/api/`（`client.ts`、`types.ts`），统一请求与类型定义。
 - **业务工具**：`src/lib/`（歌词解析、音乐源元信息、舞台主题配置、格式化、常量等）。
 - **样式体系**：`src/styles/`，`theme.css` 为全局主题变量与通用组件样式，其余按 `music`、`music-playlist`、`lyrics-stage`、`volume-popover`、`arena` 等功能拆分。
 - **开源可视化工具**：`src/folia/`，从 Folia 项目抽取的 Pixi 渲染基础设施、字体栈、歌词分段与着色工具。
@@ -147,8 +117,6 @@ node server.mjs
 | `haidou:profile:weather:v4` | 主页天气缓存 |
 | 常量文件中的最近查询记录键 | 最近查询的玩家列表 |
 
-认证登录态保存在 HttpOnly Cookie（`hd_auth` / `hd_session`），不写入 `localStorage`。
-
 ## 目录结构
 
 ```text
@@ -157,11 +125,9 @@ node server.mjs
 ├── src/
 │   ├── animations/            # GSAP 动效配置
 │   ├── api/                   # 后端接口封装与类型
-│   ├── auth/                  # 登录认证上下文
 │   ├── components/
 │   │   ├── champion/          # 英雄详情与各面板
 │   │   ├── home/              # 查分首页组件
-│   │   ├── login/             # 高德滑块、车辆面板
 │   │   ├── lyrics-stage/      # 沉浸歌词舞台与各可视化主题
 │   │   ├── music/             # 音乐页与播放器组件
 │   │   └── ...

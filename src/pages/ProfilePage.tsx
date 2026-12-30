@@ -9,7 +9,6 @@ import {
   MusicIcon,
   SearchIcon,
   TrophyIcon,
-  UserIcon,
 } from "../components/profile/profileIcons";
 import { fetchWeather, type WeatherInfo } from "../lib/weather";
 import "../styles/profile.css";
@@ -20,7 +19,6 @@ const DEFAULT_TIP = "从这里逛逛本站";
 const QUICK_LINKS = [
   { to: "/arenas", label: "海克斯大乱斗", tip: "查战绩、看排行", icon: SearchIcon },
   { to: "/music", label: "音乐坞", tip: "去音乐坞听首歌", icon: MusicIcon },
-  { to: "/login", label: "账号登录", tip: "登录西瓜的家", icon: UserIcon },
 ];
 
 interface AppEntry {
