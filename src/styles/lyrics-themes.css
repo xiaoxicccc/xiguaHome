@@ -1,0 +1,790 @@
+/* 全屏歌词主题：调谐 / 商籁 / 凝彩 / 绘光 / 町景 / 雾笺 */
+
+.stage-theme {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0;
+}
+
+.stage-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.stage-theme-idle {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  letter-spacing: 0.16em;
+  opacity: 0.78;
+}
+
+.stage-theme-idle.is-pixel {
+  color: #d6e6ff;
+  font-family: "Courier New", "SimSun", "PingFang SC", monospace;
+  font-weight: 800;
+  text-shadow: 3px 3px 0 #10143a;
+}
+
+.stage-theme-idle.is-ivory {
+  color: #eadfc4;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+.stage-theme-idle.is-ink {
+  color: #1b1a17;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.stage-theme-idle.is-light {
+  color: #f7f2de;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.stage-theme-idle.is-warm {
+  color: #ffe9c6;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+}
+
+.stage-theme-idle.is-cool {
+  color: #eef6f8;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+}
+
+@keyframes stage-line-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 调谐 Tune：像素夜景 ---------- */
+
+.tune-theme {
+  background: #0a0f2c;
+}
+
+.tune-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+.tune-lyrics {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8vh 8vw 18vh 8vw;
+  pointer-events: none;
+}
+
+.tune-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 100%;
+  text-align: center;
+  animation: stage-line-in 0.5s steps(6) both;
+}
+
+.tune-tag {
+  padding: 4px 10px;
+  border: 2px solid rgba(255, 212, 90, 0.55);
+  background: rgba(16, 20, 58, 0.72);
+  color: #ffd45a;
+  font-family: "Courier New", "SimSun", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.tune-words {
+  max-width: min(78vw, 980px);
+  gap: 0.06em 0.26em;
+  font-family: "Courier New", "SimSun", "PingFang SC", monospace;
+  font-size: clamp(1.8rem, 4.4vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  animation: tune-drift 9s ease-in-out infinite alternate;
+}
+
+.tune-words .stage-word {
+  background: linear-gradient(
+    90deg,
+    #ffd45a 0 calc(var(--p, 0) * 100%),
+    #9fb4de calc(var(--p, 0) * 100%) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  opacity: calc(0.58 + var(--p, 0) * 0.42);
+  filter: drop-shadow(3px 3px 0 #0b1030)
+    drop-shadow(0 0 calc(var(--p, 0) * 10px) rgba(255, 212, 90, 0.55));
+  transform: translateY(calc((1 - var(--p, 0)) * 0.08em));
+}
+
+@keyframes tune-drift {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+/* ---------- 商籁 Sonnet：诗稿排版 ---------- */
+
+.sonnet-theme {
+  background:
+    radial-gradient(circle at 50% 18%, #201c14 0%, #13110e 60%, #0a0908 100%);
+  color: #efe3c8;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+.sonnet-theme::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 28% 24%, rgba(232, 201, 138, 0.09), transparent 58%);
+}
+
+.sonnet-frame {
+  position: absolute;
+  inset: clamp(18px, 3vw, 42px);
+  border: 1px solid rgba(232, 201, 138, 0.26);
+  pointer-events: none;
+}
+
+.sonnet-frame::before,
+.sonnet-frame::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(232, 201, 138, 0.7);
+}
+
+.sonnet-frame::before {
+  top: -7px;
+  left: -7px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.sonnet-frame::after {
+  right: -7px;
+  bottom: -7px;
+  border-top: none;
+  border-left: none;
+}
+
+.sonnet-ghost {
+  position: absolute;
+  top: 50%;
+  left: 4vw;
+  z-index: 1;
+  color: transparent;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: clamp(11rem, 30vw, 30rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, rgba(232, 201, 138, 0.14), rgba(232, 201, 138, 0));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-stroke: 2px rgba(232, 201, 138, 0.32);
+  transform: translateY(-52%);
+  pointer-events: none;
+  user-select: none;
+  animation: sonnet-ghost-in 0.8s ease both;
+}
+
+.sonnet-ghost.is-right {
+  right: 5vw;
+  left: auto;
+}
+
+@keyframes sonnet-ghost-in {
+  from {
+    opacity: 0;
+    transform: translateY(-46%) scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-52%) scale(1);
+  }
+}
+
+.sonnet-meta {
+  position: absolute;
+  top: clamp(30px, 4.2vw, 60px);
+  right: clamp(36px, 5vw, 72px);
+  left: clamp(36px, 5vw, 72px);
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: rgba(232, 201, 138, 0.62);
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.sonnet-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 9vh 8vw 16vh 8vw;
+  perspective: 1200px;
+}
+
+.sonnet-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  max-width: 100%;
+  transform-origin: left center;
+  animation: sonnet-turn 0.78s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sonnet-turn {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: rotateX(-42deg) translate(-12px, 26px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: rotateX(0) translate(0, 0);
+  }
+}
+
+.sonnet-rule {
+  display: block;
+  width: 64px;
+  height: 1px;
+  background: rgba(232, 201, 138, 0.72);
+  box-shadow: 0 0 14px rgba(232, 201, 138, 0.5);
+}
+
+.sonnet-words {
+  max-width: min(74vw, 900px);
+  gap: 0.1em 0.3em;
+  font-size: clamp(1.9rem, 4.4vw, 3.9rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+}
+
+.sonnet-words .stage-word {
+  opacity: calc(0.2 + var(--p, 0) * 0.8);
+  color: #f4ead2;
+  text-shadow: 0 0 calc(var(--p, 0) * 18px) rgba(236, 206, 148, 0.45);
+  transform: translateY(calc((1 - var(--p, 0)) * 0.1em));
+}
+
+.sonnet-sign {
+  position: absolute;
+  bottom: 104px;
+  left: clamp(36px, 5vw, 72px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: rgba(232, 201, 138, 0.62);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", SimSun, serif;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+
+.sonnet-sign i {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* ---------- 凝彩 Tempera：色块与网点 ---------- */
+
+.tempera-theme {
+  background: #eee4cf;
+}
+
+.tempera-blocks {
+  position: absolute;
+  inset: 0;
+}
+
+.tempera-block {
+  position: absolute;
+  display: block;
+  transition:
+    top 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    left 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    width 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    height 1.1s cubic-bezier(0.65, 0, 0.35, 1),
+    border-radius 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.tempera-block.is-a {
+  background: #d9482e;
+}
+
+.tempera-block.is-b {
+  background: #2b4fa2;
+}
+
+.tempera-block.is-c {
+  background: #e3aa33;
+}
+
+.tempera-block.is-d {
+  background: #25604a;
+}
+
+.tempera-block.is-e {
+  background: #1c1a17;
+}
+
+/* 四套构图：随歌词轮换 */
+.tempera-blocks[data-layout="0"] .is-a {
+  top: -12%;
+  left: -8%;
+  width: 52%;
+  height: 64%;
+  border-radius: 0 0 46% 0;
+}
+
+.tempera-blocks[data-layout="0"] .is-b {
+  top: 42%;
+  left: 44%;
+  width: 44%;
+  height: 52%;
+  border-radius: 40% 0 0 40%;
+}
+
+.tempera-blocks[data-layout="0"] .is-c {
+  top: 8%;
+  left: 62%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+}
+
+.tempera-blocks[data-layout="0"] .is-d {
+  top: 66%;
+  left: 6%;
+  width: 34%;
+  height: 46%;
+  border-radius: 0 42% 0 0;
+}
+
+.tempera-blocks[data-layout="0"] .is-e {
+  top: 24%;
+  left: 30%;
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+}
+
+.tempera-blocks[data-layout="1"] .is-a {
+  top: 8%;
+  left: 10%;
+  width: 38%;
+  height: 52%;
+  border-radius: 42% 42% 8% 42%;
+}
+
+.tempera-blocks[data-layout="1"] .is-b {
+  top: -10%;
+  left: 52%;
+  width: 44%;
+  height: 58%;
+  border-radius: 0 0 0 44%;
+}
+
+.tempera-blocks[data-layout="1"] .is-c {
+  top: 58%;
+  left: 58%;
+  width: 34%;
+  height: 36%;
+  border-radius: 50% 50% 50% 0;
+}
+
+.tempera-blocks[data-layout="1"] .is-d {
+  top: 62%;
+  left: 2%;
+  width: 44%;
+  height: 46%;
+  border-radius: 0 40% 0 0;
+}
+
+.tempera-blocks[data-layout="1"] .is-e {
+  top: 40%;
+  left: 44%;
+  width: 22%;
+  height: 22%;
+  border-radius: 50%;
+}
+
+.tempera-blocks[data-layout="2"] .is-a {
+  top: -6%;
+  left: 36%;
+  width: 46%;
+  height: 50%;
+  border-radius: 0 0 44% 44%;
+}
+
+.tempera-blocks[data-layout="2"] .is-b {
+  top: 40%;
+  left: -6%;
+  width: 40%;
+  height: 56%;
+  border-radius: 0 44% 0 0;
+}
+
+.tempera-blocks[data-layout="2"] .is-c {
+  top: 46%;
+  left: 64%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+}
+
+.tempera-blocks[data-layout="2"] .is-d {
+  top: 74%;
+  left: 38%;
+  width: 40%;
+  height: 34%;
+  border-radius: 44% 44% 0 0;
+}
+
+.tempera-blocks[data-layout="2"] .is-e {
+  top: 14%;
+  left: 16%;
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+}
+
+.tempera-blocks[data-layout="3"] .is-a {
+  top: 2%;
+  left: 6%;
+  width: 30%;
+  height: 86%;
+  border-radius: 44%;
+}
+
+.tempera-blocks[data-layout="3"] .is-b {
+  top: 10%;
+  left: 42%;
+  width: 34%;
+  height: 36%;
+  border-radius: 40% 0 40% 0;
+}
+
+.tempera-blocks[data-layout="3"] .is-c {
+  top: 52%;
+  left: 46%;
+  width: 40%;
+  height: 40%;
+  border-radius: 0 44% 0 44%;
+}
+
+.tempera-blocks[data-layout="3"] .is-d {
+  top: 60%;
+  left: 86%;
+  width: 24%;
+  height: 30%;
+  border-radius: 50% 0 0 50%;
+}
+
+.tempera-blocks[data-layout="3"] .is-e {
+  top: 22%;
+  left: 77%;
+  width: 16%;
+  height: 16%;
+  border-radius: 50%;
+}
+
+.tempera-halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(26, 22, 16, 0.5) 1.1px, transparent 1.4px);
+  background-size: 6px 6px;
+  mix-blend-mode: multiply;
+  opacity: 0.48;
+  animation: tempera-dots 16s linear infinite;
+}
+
+@keyframes tempera-dots {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 60px 36px;
+  }
+}
+
+.tempera-lyrics {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 8vh 8vw 16vh 8vw;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.tempera-line {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  animation: tempera-line-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tempera-line-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tempera-words {
+  max-width: min(82vw, 1120px);
+  gap: 0.02em 0.16em;
+  font-family: "Helvetica Neue", "Arial Black", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(2.2rem, 6.2vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.tempera-words .stage-word {
+  color: #fff;
+  opacity: calc(0.24 + var(--p, 0) * 0.76);
+  transform: translateY(calc((1 - var(--p, 0)) * 0.06em)) scale(calc(0.96 + var(--p, 0) * 0.04));
+}
+
+.tempera-stamp {
+  position: absolute;
+  bottom: 104px;
+  left: clamp(22px, 4vw, 52px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 200px;
+  padding: 8px 10px;
+  border: 1px solid rgba(27, 26, 23, 0.55);
+  background: rgba(238, 228, 207, 0.78);
+  color: rgba(27, 26, 23, 0.78);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.tempera-stamp strong {
+  overflow: hidden;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 町景 Machi：暮色微缩街景 ---------- */
+
+.machi-theme {
+  background: #0e1132;
+}
+
+.machi-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(4, 5, 16, 0.5) 100%);
+}
+
+.machi-lyrics {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10vh 8vw 30vh 8vw;
+  pointer-events: none;
+}
+
+.machi-line {
+  max-width: min(74vw, 900px);
+  text-align: center;
+  animation: stage-line-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.machi-words {
+  gap: 0.12em 0.26em;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "PingFang SC", serif;
+  font-size: clamp(1.8rem, 4.2vw, 3.7rem);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+}
+
+.machi-words .stage-word {
+  color: #fff3de;
+  opacity: calc(0.3 + var(--p, 0) * 0.7);
+  text-shadow:
+    0 0 calc(var(--p, 0) * 20px) rgba(255, 196, 120, 0.65),
+    0 4px 18px rgba(8, 8, 20, 0.55);
+  transform: translateY(calc((1 - var(--p, 0)) * 0.08em));
+}
+
+/* ---------- 雾笺 Nebbia：雾气与水汽玻璃 ---------- */
+
+.nebbia-theme {
+  background: #7c8f99;
+}
+
+.nebbia-frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 40%, rgba(31, 46, 54, 0.45) 100%),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14),
+      transparent 32%,
+      transparent 68%,
+      rgba(20, 32, 40, 0.42)
+    );
+  box-shadow: inset 0 0 120px rgba(20, 32, 40, 0.45);
+}
+
+.nebbia-lyrics {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8vh 8vw 16vh 8vw;
+  pointer-events: none;
+}
+
+.nebbia-line {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  animation: stage-line-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nebbia-words {
+  max-width: min(74vw, 900px);
+  gap: 0.12em 0.3em;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: clamp(1.9rem, 4.4vw, 3.9rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+}
+
+.nebbia-words .stage-word {
+  color: #f5fafb;
+  opacity: calc(0.2 + var(--p, 0) * 0.8);
+  filter: blur(calc((1 - var(--p, 0)) * 3px));
+  text-shadow: 0 0 calc(var(--p, 0) * 24px) rgba(220, 240, 248, 0.55);
+  transform: scale(calc(0.97 + var(--p, 0) * 0.03));
+  will-change: opacity, filter, transform;
+}
+
+@media (max-width: 900px) {
+  .tune-lyrics,
+  .sonnet-stage,
+  .tempera-lyrics,
+  .machi-lyrics,
+  .nebbia-lyrics {
+    padding: 8vh 5vw 20vh;
+  }
+
+  .sonnet-meta {
+    right: 20px;
+    left: 20px;
+  }
+
+  .sonnet-ghost {
+    font-size: clamp(8rem, 44vw, 18rem);
+  }
+
+  .tune-words,
+  .sonnet-words,
+  .tempera-words,
+  .machi-words,
+  .nebbia-words {
+    max-width: 90vw;
+  }
+
+  .tempera-stamp,
+  .sonnet-sign {
+    display: none;
+  }
+
+  .machi-lyrics {
+    padding-bottom: 26vh;
+  }
+}

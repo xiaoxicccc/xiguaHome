@@ -1,0 +1,131 @@
+/* 音量气泡：喇叭按钮悬浮时在正上方弹出竖向音量条 */
+
+.volume-popover {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.volume-popover-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.volume-popover-trigger svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.volume-popover-panel {
+  position: fixed;
+  z-index: 420;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 46px;
+  padding: 14px 10px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(31, 36, 52, 0.97);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  color: #e8ecf4;
+  transform: translateX(-50%);
+  animation: volume-popover-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.volume-popover-panel::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 0 3px 0;
+  background: rgba(31, 36, 52, 0.97);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes volume-popover-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.volume-popover-panel.is-dragging {
+  user-select: none;
+}
+
+.volume-popover-track {
+  position: relative;
+  width: 26px;
+  height: 96px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  cursor: var(--hd-hand-cursor);
+  touch-action: none;
+  outline: none;
+}
+
+.volume-popover-track::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateX(-50%);
+}
+
+.volume-popover-track:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 77, 104, 0.7);
+}
+
+.volume-popover-fill {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5b72 0%, #ff2d55 100%);
+  transform: translateX(-50%);
+}
+
+.volume-popover-thumb {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+
+.volume-popover-panel.is-dragging .volume-popover-thumb {
+  transform: translate(-50%, 50%) scale(1.08);
+}
+
+.volume-popover-value {
+  color: rgba(232, 236, 244, 0.86);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}

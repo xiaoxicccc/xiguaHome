@@ -1,0 +1,32 @@
+{
+  "name": "haidou-rating",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "海克斯大乱斗隐藏分查询站",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@chenglou/pretext": "^1.0.0",
+    "@gsap/react": "^2.1.2",
+    "animal-island-ui": "4.0.2",
+    "gsap": "^3.13.0",
+    "pixi.js": "^8.24.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.9.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

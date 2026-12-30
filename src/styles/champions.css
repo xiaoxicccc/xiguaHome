@@ -1,0 +1,504 @@
+/* 英雄排行：双栏布局（左侧头像矩阵 + 右侧筛选榜单），沿用西瓜的家奶油底动物岛风格 */
+.champions-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.champ-layout {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---------- 左侧：分路切换 + 英雄头像矩阵 ---------- */
+
+.champ-roster {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - 112px);
+  padding: 12px;
+  border: 2px solid var(--hd-line-strong);
+  border-radius: var(--hd-radius-lg);
+  background: var(--hd-panel);
+  box-shadow: var(--hd-shadow);
+}
+
+.champ-role-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 8px;
+  border: 2px solid var(--hd-line);
+  border-radius: 16px;
+  background: #f8f5ea;
+}
+
+.champ-role-btn {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--hd-line);
+  border-radius: 999px;
+  background: var(--hd-panel);
+  color: var(--hd-text);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.champ-role-btn:hover {
+  border-color: #c4b89e;
+  background: #f6f1e4;
+}
+
+.champ-role-btn.is-active {
+  border-color: var(--hd-teal);
+  background: var(--hd-teal);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--hd-teal-deep);
+}
+
+.champ-role-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask-image: var(--role-icon);
+  mask-image: var(--role-icon);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.champ-all-icon {
+  display: grid;
+  grid-template-columns: repeat(2, 5px);
+  grid-template-rows: repeat(2, 5px);
+  gap: 3px;
+}
+
+.champ-all-icon i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.champ-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px 2px;
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d9d0be transparent;
+}
+
+.champ-roster-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.champ-roster-grid::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #dcd4c3;
+}
+
+.champ-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 5px;
+  border-radius: 12px;
+  color: var(--hd-text);
+  text-decoration: none;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.champ-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--hd-line);
+  border-radius: 10px;
+  background: #eee9dc;
+  object-fit: cover;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.champ-tile strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.champ-tile:hover,
+.champ-tile:focus-visible {
+  background: var(--hd-teal-soft);
+  color: var(--hd-teal-deep);
+  outline: none;
+}
+
+.champ-tile:hover img,
+.champ-tile:focus-visible img {
+  border-color: var(--hd-teal);
+  box-shadow: 0 2px 0 var(--hd-teal-deep);
+}
+
+.champ-roster-empty {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  color: var(--hd-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- 右侧：筛选区 + 排行榜 ---------- */
+
+.champ-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.champ-filters {
+  padding: 18px 20px 20px;
+  border: 2px solid var(--hd-line-strong);
+  border-radius: var(--hd-radius-lg);
+  background: var(--hd-panel);
+  box-shadow: var(--hd-shadow);
+}
+
+.champ-field-label {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--hd-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.champ-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.champ-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #f8f5ea;
+  box-shadow:
+    inset 0 0 0 2px var(--hd-line),
+    0 3px 0 #d4c9b4;
+  color: var(--hd-text);
+  font-size: 13px;
+  outline: none;
+  transition: box-shadow 0.16s ease;
+}
+
+.champ-search-input::placeholder {
+  color: var(--hd-muted);
+}
+
+.champ-search-input:focus {
+  box-shadow:
+    inset 0 0 0 2px var(--hd-teal),
+    0 3px 0 var(--hd-teal-deep);
+}
+
+.champ-reset {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--hd-line-strong);
+  border-radius: 14px;
+  background: var(--hd-panel);
+  box-shadow: var(--hd-shadow-sm);
+  color: var(--hd-text);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.champ-reset:hover {
+  border-color: #c4b89e;
+  background: #f6f1e4;
+}
+
+.champ-filter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin-top: 16px;
+}
+
+.champ-filter-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.champ-filter-group .champ-field-label {
+  margin-bottom: 8px;
+}
+
+.champ-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.champ-rank-card {
+  overflow: hidden;
+  border: 2px solid var(--hd-line-strong);
+  border-radius: var(--hd-radius-lg);
+  background: var(--hd-panel);
+  box-shadow: var(--hd-shadow);
+}
+
+.champ-list-head,
+.champ-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 56px 90px 90px;
+  align-items: center;
+  gap: 10px;
+}
+
+.champ-list-head {
+  padding: 10px 22px;
+  border-bottom: 2px solid var(--hd-line);
+  background: #fffbee;
+  color: var(--hd-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.champ-list-head i {
+  font-style: normal;
+}
+
+.champ-list-head .is-center {
+  text-align: center;
+}
+
+.champ-list-head .is-right {
+  text-align: right;
+}
+
+.champ-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.champ-row {
+  min-height: 62px;
+  padding: 10px 22px;
+  border-bottom: 1px dashed var(--hd-line);
+  color: var(--hd-text);
+  text-decoration: none;
+  transition: background 0.16s ease;
+}
+
+.champ-row:last-child {
+  border-bottom: 0;
+}
+
+.champ-row:hover {
+  background: #f0f8f5;
+}
+
+.champ-row-rank {
+  color: var(--hd-muted);
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.champ-row-hero {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.champ-row-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #eee9dc;
+  object-fit: cover;
+}
+
+.champ-row-names {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.champ-row-names strong {
+  overflow: hidden;
+  color: var(--hd-strong);
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.champ-row-names small {
+  overflow: hidden;
+  color: var(--hd-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.champ-row .is-center {
+  display: flex;
+  justify-content: center;
+}
+
+.champ-row-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  text-align: right;
+}
+
+.champ-row-metric strong {
+  color: var(--hd-strong);
+  font-size: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.champ-row-metric small {
+  color: var(--hd-muted);
+  font-size: 10px;
+}
+
+.champ-state-card {
+  padding: 18px;
+}
+
+.champ-skeleton-card {
+  padding: 20px 22px;
+}
+
+.champ-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 1180px) {
+  .champ-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .champ-role-btn {
+    width: 32px;
+  }
+}
+
+@media (max-width: 920px) {
+  .champ-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .champ-roster {
+    position: static;
+    max-height: none;
+  }
+
+  .champ-roster-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-height: 300px;
+  }
+
+  .champ-filter-groups {
+    gap: 12px 24px;
+  }
+
+  .champ-list-head,
+  .champ-row {
+    grid-template-columns: 40px minmax(0, 1fr) 50px 76px 76px;
+    gap: 8px;
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .champ-list-head {
+    font-size: 10px;
+  }
+
+  .champ-row-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .champ-roster-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .champ-search-row {
+    flex-wrap: wrap;
+  }
+
+  .champ-search-input {
+    flex-basis: 100%;
+  }
+
+  .champ-list-head,
+  .champ-row {
+    grid-template-columns: 34px minmax(0, 1fr) 42px 62px 62px;
+  }
+
+  .champ-row-names strong,
+  .champ-row-metric strong {
+    font-size: 12px;
+  }
+}

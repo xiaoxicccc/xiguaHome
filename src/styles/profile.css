@@ -1,0 +1,589 @@
+/* 个人主页：参考双栏个人主页布局，卡片、头像、时钟、翻页等复用 animal-island-ui 组件 */
+
+.app-shell.is-home .site-main {
+  padding-top: 10px;
+}
+
+.profile-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  min-height: calc(100vh - 150px);
+  padding: 12px 0 8px;
+}
+
+.profile-scrolltop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--hd-panel);
+  border: 2px solid var(--hd-line-strong);
+  box-shadow: var(--hd-shadow-sm);
+  color: var(--hd-teal-deep);
+  transform: translateX(-50%);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.profile-scrolltop svg {
+  width: 20px;
+  height: 20px;
+  animation: profile-scrolltop 1.8s ease-in-out infinite;
+}
+
+.profile-scrolltop:hover {
+  border-color: #bfeee7;
+  color: var(--hd-teal);
+  transform: translateX(-50%) translateY(-3px);
+}
+
+@keyframes profile-scrolltop {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.profile-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 28px 40px;
+  width: 100%;
+}
+
+/* 左栏顶部下移，让 Logo 中心与右侧顶部卡片的中心对齐 */
+.profile-left {
+  padding: 30px 0 0;
+}
+
+/* 组件库 Card 默认底色与页面背景太接近，这里统一补上站内卡片的白底、描边与投影 */
+.profile-page .profile-card,
+.profile-page .profile-quote,
+.profile-page .profile-entry {
+  background: var(--hd-panel);
+  border: 2px solid var(--hd-line-strong);
+  box-shadow: var(--hd-shadow);
+}
+
+.profile-page .profile-quote,
+.profile-page .profile-card {
+  border-radius: var(--hd-radius-lg);
+}
+
+.profile-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-logo {
+  flex: 0 0 auto;
+  background: var(--hd-teal) !important;
+  border: 4px solid var(--hd-panel);
+  box-shadow:
+    0 0 0 3px var(--hd-line-strong),
+    8px 8px 0 rgba(121, 79, 39, 0.12),
+    0 16px 28px rgba(25, 200, 185, 0.22);
+  color: #fff !important;
+  font-weight: 900;
+}
+
+.profile-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profile-name strong {
+  font-size: clamp(38px, 4.2vw, 54px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: var(--hd-strong);
+}
+
+.profile-name span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: var(--hd-muted);
+}
+
+.profile-quote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 34px;
+  padding: 22px 24px;
+}
+
+.profile-quote-mark {
+  flex: 0 0 auto;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--hd-teal);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.profile-quote-mark.is-close {
+  align-self: flex-end;
+}
+
+.profile-quote-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.profile-hello {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: var(--hd-strong);
+}
+
+.profile-quote-text p:last-child {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--hd-muted);
+}
+
+.profile-social {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 50px;
+  margin-top: 16px;
+  padding: 0 2px;
+}
+
+.profile-social-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-social-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  border: 2px solid var(--hd-line-strong) !important;
+  border-radius: 50%;
+  background: var(--hd-panel) !important;
+  box-shadow: var(--hd-shadow-sm);
+  color: var(--hd-text);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.profile-social-btn:hover:not(:disabled) {
+  border-color: #bfeee7 !important;
+  background: var(--hd-teal-soft) !important;
+  color: var(--hd-teal-deep) !important;
+  transform: translateY(-2px);
+}
+
+.profile-social-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.profile-social-tip {
+  padding-right: 12px;
+  overflow: hidden;
+  color: var(--hd-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.profile-social:hover .profile-social-tip {
+  opacity: 1;
+}
+
+/* ---------- 右栏：一言与时间天气 ---------- */
+
+.profile-right {
+  min-width: 0;
+}
+
+.profile-func {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.profile-card {
+  min-height: 190px;
+  padding: 24px;
+}
+
+.profile-hitokoto {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-hitokoto:hover {
+  border-color: #bfeee7;
+  box-shadow:
+    0 2px 0 rgba(121, 79, 39, 0.06),
+    0 14px 28px rgba(25, 200, 185, 0.16);
+}
+
+.profile-hitokoto:focus-visible {
+  outline: 2px solid var(--hd-teal);
+  outline-offset: 2px;
+}
+
+.profile-hitokoto-text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--hd-strong);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.72;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.profile-hitokoto-from {
+  align-self: flex-end;
+  color: var(--hd-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.profile-clock {
+  --animal-time-color: var(--hd-strong);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+}
+
+/* 复用库内 Time 时钟，仅去掉内层卡片外观并把日期胶囊翻到时钟上方 */
+.profile-clock .profile-time {
+  flex-direction: column-reverse;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.profile-weather {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--hd-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 应用中心：两个大入口 ---------- */
+
+.profile-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-links-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px;
+  color: var(--hd-strong);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.profile-links-head svg {
+  width: 17px;
+  height: 17px;
+  color: var(--hd-teal-deep);
+}
+
+.profile-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.profile-entry-link {
+  display: block;
+  min-width: 0;
+}
+
+.profile-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 176px;
+  padding: 26px 26px 26px 28px;
+  overflow: hidden;
+  border-radius: var(--hd-radius-lg);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+/* 卡片右下角的淡色装饰圆，让入口区域更饱满 */
+.profile-entry::after {
+  content: "";
+  position: absolute;
+  right: -42px;
+  bottom: -58px;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background: var(--hd-teal-soft);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.profile-entry.is-music::after {
+  background: #fff2d2;
+}
+
+.profile-entry-icon {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 2px solid #bfeee7;
+  border-radius: 24px;
+  background: var(--hd-teal-soft);
+  color: var(--hd-teal-deep);
+}
+
+.profile-entry.is-music .profile-entry-icon {
+  border-color: #f3dfae;
+  background: #fff4d8;
+  color: var(--hd-gold-deep);
+}
+
+.profile-entry-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.profile-entry-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profile-entry-body strong {
+  color: var(--hd-strong);
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.profile-entry-body p {
+  margin: 0;
+  color: var(--hd-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.profile-entry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.profile-entry-tags span {
+  padding: 3px 10px;
+  border: 1.5px solid var(--hd-line);
+  border-radius: 999px;
+  background: #fffdf6;
+  color: var(--hd-text);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.profile-entry-go {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--hd-line-strong);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hd-teal-deep);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.profile-entry-go svg {
+  width: 20px;
+  height: 20px;
+}
+
+.profile-entry-link:hover .profile-entry {
+  border-color: #bfeee7;
+  box-shadow:
+    0 4px 0 #bfeee7,
+    0 16px 30px rgba(25, 200, 185, 0.16);
+  transform: translateY(-4px);
+}
+
+.profile-entry-link:hover .profile-entry-go {
+  border-color: #bfeee7;
+  background: var(--hd-teal-soft);
+  transform: translateX(4px);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 900px) {
+  .profile-page {
+    justify-content: flex-start;
+    gap: 24px;
+    min-height: auto;
+    padding-top: 26px;
+  }
+
+  .profile-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .profile-left {
+    padding-top: 0;
+  }
+
+  .profile-logo {
+    width: 88px !important;
+    height: 88px !important;
+    line-height: 88px !important;
+  }
+
+  .profile-quote {
+    margin-top: 24px;
+  }
+
+  .profile-social {
+    max-width: 100%;
+  }
+
+  .profile-social-tip {
+    display: none;
+  }
+
+  .profile-entry-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .profile-brand {
+    gap: 14px;
+  }
+
+  .profile-func {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-card {
+    min-height: 140px;
+    padding: 16px;
+  }
+
+  .profile-entry {
+    flex-wrap: wrap;
+    gap: 14px;
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .profile-entry::after {
+    display: none;
+  }
+
+  .profile-entry-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+  }
+
+  .profile-entry-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .profile-entry-body strong {
+    font-size: 19px;
+  }
+
+  .profile-entry-go {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-scrolltop svg {
+    animation: none;
+  }
+}
