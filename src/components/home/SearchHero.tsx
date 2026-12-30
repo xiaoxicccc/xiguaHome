@@ -1,6 +1,4 @@
-import { useRef } from "react";
-import { Button, Card, Input, Tag, Title } from "animal-island-ui";
-import { useReveal } from "../../animations/gsap";
+import SearchBanner from "../common/SearchBanner";
 
 interface SearchHeroProps {
   value: string;
@@ -33,84 +31,36 @@ export default function SearchHero({
   onRemoveRecent,
   onClearRecent,
 }: SearchHeroProps) {
-  const scopeRef = useRef<HTMLDivElement>(null);
-  useReveal(scopeRef);
-
   return (
-    <section className="hero" ref={scopeRef}>
-      <div className="hero-head" data-reveal>
-        <p className="hero-eyebrow">
-          <span className="dot" aria-hidden="true" />
-          ARAM MAYHEM · 隐藏分查询
-        </p>
-        <h1 className="hero-title">
-          <Title size="large" color="app-teal">
-            看看你的海斗在别人眼里什么水平？
-          </Title>
-        </h1>
-        <p className="hero-sub">输入「昵称#编号」，查询隐藏分、综合评价与最近对局</p>
-      </div>
-
-      <Card className="search-panel" data-reveal>
-        <form
-          className="search-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSubmit();
-          }}
-        >
-          <Input
-            className="search-input"
-            size="large"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            onClear={() => onChange("")}
-            allowClear
-            placeholder="昵称#编号，例如 南京小野猫#17566"
-            aria-label="昵称与编号"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <Button type="primary" size="large" htmlType="submit" loading={loading}>
-            查询
-          </Button>
-        </form>
-
-        {hint ? (
-          <p className="search-hint" role="alert">
-            {hint}
-          </p>
-        ) : null}
-
-        {recent.length ? (
-          <div className="recent-bar">
-            <span className="recent-label">最近查询</span>
-            <div className="recent-chips">
-              {recent.map((item) => {
-                const { name, tag } = splitRiotId(item);
-                return (
-                  <Tag
-                    key={item}
-                    color="app-teal"
-                    variant="soft"
-                    closable
-                    onClick={() => onJumpRecent(item)}
-                    onClose={() => onRemoveRecent(item)}
+    <SearchBanner {...{ value, onChange, onSubmit, loading, hint }}>
+      {recent.length ? (
+        <div className="recent-bar">
+          <span className="recent-label">最近查询</span>
+          <div className="recent-chips">
+            {recent.map((item) => {
+              const { name, tag } = splitRiotId(item);
+              return (
+                <span className="recent-item" key={item}>
+                  <button type="button" className="recent-name" onClick={() => onJumpRecent(item)}>
+                    {name}
+                    <em>#{tag}</em>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={"移除 " + item}
+                    onClick={() => onRemoveRecent(item)}
                   >
-                    <span className="recent-name">
-                      {name}
-                      <em>#{tag}</em>
-                    </span>
-                  </Tag>
-                );
-              })}
-            </div>
-            <Button type="text" size="small" onClick={onClearRecent}>
-              清空
-            </Button>
+                    ×
+                  </button>
+                </span>
+              );
+            })}
           </div>
-        ) : null}
-      </Card>
-    </section>
+          <button type="button" onClick={onClearRecent}>
+            清空
+          </button>
+        </div>
+      ) : null}
+    </SearchBanner>
   );
 }

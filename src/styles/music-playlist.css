@@ -18,14 +18,14 @@
   gap: 7px;
   height: 42px;
   padding: 0 12px 0 14px;
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: 999px;
   background: var(--hd-panel);
   color: var(--hd-teal-deep);
   font-family: inherit;
   font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 10px 26px rgba(79, 52, 26, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 3, 21, 0.18);
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
@@ -52,12 +52,12 @@
 
 .pl-dock-btn:hover {
   border-color: var(--hd-teal);
-  background: #f4fdfa;
+  background: var(--hd-teal-soft);
   transform: translateY(-1px);
 }
 
 .pl-dock-btn.is-open {
-  border-color: #bfeee7;
+  border-color: #e49dff57;
   background: var(--hd-teal-soft);
 }
 
@@ -68,9 +68,9 @@
   max-height: min(690px, calc(100vh - 170px));
   overflow: hidden;
   background: var(--hd-panel);
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: 24px;
-  box-shadow: 0 22px 48px rgba(79, 52, 26, 0.24);
+  box-shadow: 0 22px 48px rgba(0, 3, 21, 0.24);
   animation: pl-panel-in 0.22s ease both;
 }
 
@@ -86,8 +86,8 @@
   align-items: center;
   gap: 11px;
   padding: 13px 13px 12px;
-  background: linear-gradient(135deg, #f1fbf8, #fff8e9);
-  border-bottom: 2px dashed var(--hd-line);
+  background: linear-gradient(135deg, var(--hd-teal-soft), var(--hd-inset));
+  border-bottom: 1px solid var(--hd-line);
 }
 
 .pl-header-cover {
@@ -143,9 +143,9 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--hd-inset);
   color: var(--hd-muted);
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
@@ -157,8 +157,8 @@
 }
 
 .pl-heart:hover {
-  border-color: #ffc9d6;
-  color: #e0526e;
+  border-color: #ff759e55;
+  color: var(--hd-red);
 }
 
 .pl-heart:active {
@@ -166,9 +166,9 @@
 }
 
 .pl-heart.is-active {
-  border-color: #ffc9d6;
-  background: #ffe9ee;
-  color: #e0526e;
+  border-color: #ff759e55;
+  background: #fe68941e;
+  color: var(--hd-red);
 }
 
 .pl-icon-btn {
@@ -193,17 +193,17 @@
 }
 
 .pl-icon-btn:hover {
-  background: #f1eadb;
+  background: var(--hd-inset);
   color: var(--hd-strong);
 }
 
 .pl-icon-btn.is-danger:hover {
-  background: #fdecea;
-  color: #c24b4b;
+  background: #fe68941e;
+  color: var(--hd-red);
 }
 
 .pl-close {
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--hd-inset);
 }
 
 .pl-tabs {
@@ -232,14 +232,14 @@
 }
 
 .pl-tab:hover {
-  background: #f7f2e5;
+  background: var(--hd-inset);
   color: var(--hd-strong);
 }
 
 .pl-tab em {
   padding: 1px 6px;
   border-radius: 999px;
-  background: #f1eadb;
+  background: var(--hd-inset);
   color: var(--hd-muted);
   font-size: 10px;
   font-style: normal;
@@ -247,13 +247,13 @@
 }
 
 .pl-tab.is-active {
-  border-color: #bfeee7;
+  border-color: #e49dff57;
   background: var(--hd-teal-soft);
   color: var(--hd-teal-deep);
 }
 
 .pl-tab.is-active em {
-  background: #fff;
+  background: var(--hd-inset);
   color: var(--hd-teal-deep);
 }
 
@@ -274,7 +274,7 @@
 
 .pl-body::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(121, 79, 39, 0.18);
+  background: rgba(0, 3, 21, 0.18);
 }
 
 .pl-chips {
@@ -289,9 +289,9 @@
   gap: 5px;
   height: 30px;
   padding: 0 11px;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 999px;
-  background: #fffaf0;
+  background: var(--hd-inset);
   color: var(--hd-text);
   font-family: inherit;
   font-size: 11.5px;
@@ -338,9 +338,9 @@
   min-width: 0;
   height: 34px;
   padding: 0 10px;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 10px;
-  background: #f8f5ea;
+  background: var(--hd-inset);
   color: var(--hd-strong);
   font-family: inherit;
   font-size: 12px;
@@ -356,9 +356,9 @@
   flex: 0 0 auto;
   height: 34px;
   padding: 0 11px;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 10px;
-  background: #fffaf0;
+  background: var(--hd-inset);
   color: var(--hd-muted);
   font-family: inherit;
   font-size: 11.5px;
@@ -369,7 +369,7 @@
 .pl-create-form button[type="submit"] {
   border-color: var(--hd-teal);
   background: var(--hd-teal);
-  color: #fff;
+  color: #060e22;
 }
 
 .pl-create-form button:disabled {
@@ -420,9 +420,9 @@
   gap: 4px;
   height: 30px;
   padding: 0 10px;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 999px;
-  background: #fffaf0;
+  background: var(--hd-inset);
   color: var(--hd-teal-deep);
   font-family: inherit;
   font-size: 11.5px;
@@ -444,11 +444,11 @@
 .pl-toolbar-btn.is-primary {
   border-color: var(--hd-teal);
   background: var(--hd-teal);
-  color: #fff;
+  color: #060e22;
 }
 
 .pl-toolbar-btn.is-primary:hover:not(:disabled) {
-  background: #12b5a6;
+  background: var(--hd-teal);
 }
 
 .pl-toolbar-btn:disabled {
@@ -474,17 +474,17 @@
 
 .pl-track:hover {
   border-color: var(--hd-line);
-  background: #faf6ea;
+  background: var(--hd-inset);
 }
 
 .pl-track.is-active {
-  border-color: #bfeee7;
+  border-color: #e49dff57;
   background: var(--hd-teal-soft);
 }
 
 .pl-track.is-selected {
-  border-color: #f0dca6;
-  background: #fff8e6;
+  border-color: #fbc96650;
+  background: #ffbf4921;
 }
 
 .pl-check {
@@ -495,10 +495,10 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: 6px;
-  background: #fff;
-  color: #fff;
+  background: var(--hd-inset);
+  color: #060e22;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -590,17 +590,17 @@
 }
 
 .pl-action:hover {
-  background: #f1eadb;
+  background: var(--hd-inset);
   color: var(--hd-teal-deep);
 }
 
 .pl-action.is-favorite.is-active {
-  color: #e0526e;
+  color: var(--hd-red);
 }
 
 .pl-action.is-danger:hover {
-  background: #fdecea;
-  color: #c24b4b;
+  background: #fe68941e;
+  color: var(--hd-red);
 }
 
 .pl-empty {
@@ -674,9 +674,9 @@
   gap: 10px;
   min-height: 40px;
   padding: 0 12px;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 11px;
-  background: #fffaf0;
+  background: var(--hd-inset);
   color: var(--hd-strong);
   font-family: inherit;
   font-size: 12.5px;
@@ -718,7 +718,7 @@
   margin: 0 12px 12px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: #e9f8f4;
+  background: var(--hd-teal-soft);
   color: var(--hd-teal-deep);
   font-size: 11.5px;
   font-weight: 800;

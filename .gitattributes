@@ -1,0 +1,2 @@
+# Folia's integrity check requires the original bytes on every platform.
+vendor/folia/upstream/** -text linguist-vendored

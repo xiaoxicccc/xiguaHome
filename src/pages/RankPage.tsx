@@ -1,19 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, Card, Input, NoData, Skeleton, Title } from "animal-island-ui";
+import { Button, Card, Input, NoData, Skeleton } from "animal-island-ui";
 import { fetchRanking, type RankEndpoint } from "../api/client";
 import type { RankRow } from "../api/types";
 import { useReveal } from "../animations/gsap";
 import { useStaticData } from "../data/staticData";
 import { FilterChip, SourceNote, TierBadge } from "../components/common/ui";
 import { AugmentIcon, ItemIcon } from "../components/common/icons";
-import {
-  ITEM_ROLES,
-  PAGE_SIZE,
-  RARITIES,
-  RARITY_LABEL,
-  SLOTS,
-  STAGES,
-} from "../lib/constants";
+import { ITEM_ROLES, PAGE_SIZE, RARITIES, RARITY_LABEL, SLOTS, STAGES } from "../lib/constants";
 import { pct } from "../lib/format";
 
 export type RankKind = "augments" | "items";
@@ -23,7 +16,6 @@ interface RankConfig {
   title: string;
   sub: string;
   search: string;
-  color: "app-teal" | "app-yellow" | "app-orange";
 }
 
 const RANK_CONFIG: Record<RankKind, RankConfig> = {
@@ -32,14 +24,12 @@ const RANK_CONFIG: Record<RankKind, RankConfig> = {
     title: "海克斯排行",
     sub: "按海克斯阶段与稀有度查看强化胜率，挑选更适合当前阵容的组合。",
     search: "搜索海克斯名称…",
-    color: "app-yellow",
   },
   items: {
     endpoint: "item",
     title: "装备排行",
     sub: "按职业与出装顺序查看装备胜率，了解不同英雄的装备选择。",
     search: "搜索装备名称…",
-    color: "app-orange",
   },
 };
 
@@ -223,11 +213,7 @@ export default function RankPage({ type }: RankPageProps) {
     <div className="rank-page" ref={scopeRef}>
       <div className="page-head" data-reveal>
         <div>
-          <h1 className="page-title">
-            <Title size="large" color={config.color}>
-              {config.title}
-            </Title>
-          </h1>
+          <h1 className="page-title">{config.title}</h1>
           <p className="page-sub">{config.sub}</p>
         </div>
         <span className="page-badge">ARAMKit 聚合数据</span>
@@ -360,8 +346,7 @@ export default function RankPage({ type }: RankPageProps) {
           entries.length ? (
             <>
               <div className="rank-count">
-                共 {entries.length} 项
-                {payload.dataDate ? ` · 数据日期 ${payload.dataDate}` : ""}
+                共 {entries.length} 项{payload.dataDate ? ` · 数据日期 ${payload.dataDate}` : ""}
               </div>
 
               <div className="rank-list-head">
@@ -417,9 +402,7 @@ export default function RankPage({ type }: RankPageProps) {
         ) : null}
       </Card>
 
-      <SourceNote>
-        排行数据来自 ARAMKit 公开聚合统计，非官方数据，样本量与胜率仅供参考。
-      </SourceNote>
+      <SourceNote>排行数据来自 ARAMKit 公开聚合统计，非官方数据，样本量与胜率仅供参考。</SourceNote>
     </div>
   );
 }

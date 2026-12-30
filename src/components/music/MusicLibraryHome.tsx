@@ -61,7 +61,7 @@ export default function MusicLibraryHome({
   const first = selected.tracks[0];
 
   return (
-    <section className="music-library-view" data-reveal>
+    <section className="music-library-view">
       <header className="music-library-hero">
         {first ? (
           <MusicCover src={first.cover} alt={selected.name} className="music-library-hero-cover" />
@@ -80,7 +80,8 @@ export default function MusicLibraryHome({
           </span>
           <h2 title={selected.name}>{selected.name}</h2>
           <p>
-            {selected.tracks.length} 首歌曲{first ? ` · ${first.artists.join(" / ")}《${first.title}》等` : ""}
+            {selected.tracks.length} 首歌曲
+            {first ? ` · ${first.artists.join(" / ")}《${first.title}》等` : ""}
           </p>
         </div>
         <button
@@ -117,14 +118,26 @@ export default function MusicLibraryHome({
           </div>
         ) : (
           <div className="music-library-empty">
-            <span className="music-library-empty-icon" aria-hidden="true">
-              {selected.kind === "favorites" ? <HeartIcon /> : <PlaylistIcon />}
-            </span>
-            <strong>{selected.kind === "favorites" ? "还没有收藏歌曲" : "这个歌单还没有歌曲"}</strong>
+            <div className="music-wave" aria-hidden="true">
+              {Array.from({ length: 29 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    animationDelay: -i * 0.19 + "s",
+                    height: 6 + 28 * Math.sin(i * 0.4) ** 2 + "px",
+                  }}
+                />
+              ))}
+            </div>
+            <strong>
+              {selected.kind === "favorites" ? "还没有收藏歌曲" : "这个歌单还没有歌曲"}
+            </strong>
             <p>
-              {selected.id === MAIN_PLAYLIST_ID
-                ? "在搜索结果里点歌曲右侧的小心心收藏，或点列表图标加入播放列表。"
-                : "在搜索结果里点列表图标加入播放列表，再在播放列表面板里把歌曲添加到这个歌单。"}
+              {selected.kind === "favorites"
+                ? "在搜索结果中点击爱心，把喜欢的歌收藏到这里。"
+                : selected.id === MAIN_PLAYLIST_ID
+                  ? "在搜索结果中点击列表图标，把歌曲加入播放列表。"
+                  : "打开播放列表，将喜欢的歌曲添加到这个歌单。"}
             </p>
           </div>
         )}

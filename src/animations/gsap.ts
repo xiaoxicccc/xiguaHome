@@ -27,11 +27,17 @@ interface RevealOptions {
  * 遵守 prefers-reduced-motion，减弱分支不产生任何动画。
  */
 export function useReveal(scope: React.RefObject<HTMLElement | null>, options: RevealOptions = {}) {
-  const { selector = "[data-reveal]", deps = [], distance = 14, stagger = 0.06, duration = 0.45 } =
-    options;
+  const {
+    selector = "[data-reveal]",
+    deps = [],
+    distance = 14,
+    stagger = 0.06,
+    duration = 0.45,
+  } = options;
 
   useGSAP(
     () => {
+      if (document.documentElement.dataset.motion === "false") return;
       // 已播放过入场的元素不再重复，避免数据到达后标题等静态内容二次闪烁
       const targets = gsap.utils
         .toArray<HTMLElement>(selector, scope.current)
@@ -66,6 +72,7 @@ export function useAppear(
 ): void {
   useGSAP(
     () => {
+      if (document.documentElement.dataset.motion === "false") return;
       if (!ref.current) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {

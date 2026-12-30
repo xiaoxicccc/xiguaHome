@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, Card, NoData, Skeleton, Title } from "animal-island-ui";
+import { Button, Card, NoData, Skeleton } from "animal-island-ui";
 import { fetchFunStats } from "../api/client";
 import type {
   AugmentSynergyRow,
@@ -37,9 +37,7 @@ const signedPercent = (value: number): string =>
 
 function DeltaTag({ value }: { value?: number }) {
   if (value === undefined) return null;
-  return (
-    <i className={`fun-delta ${value >= 0 ? "is-up" : "is-down"}`}>{signedPercent(value)}</i>
-  );
+  return <i className={`fun-delta ${value >= 0 ? "is-up" : "is-down"}`}>{signedPercent(value)}</i>;
 }
 
 function FunCard({
@@ -254,11 +252,7 @@ export default function FunStatsPage() {
     <div className="rank-page fun-page" ref={scopeRef}>
       <div className="page-head" data-reveal>
         <div>
-          <h1 className="page-title">
-            <Title size="large" color="app-teal">
-              趣味榜单
-            </Title>
-          </h1>
+          <h1 className="page-title">趣味榜单</h1>
           <p className="page-sub">冷门反差、战斗表现与组合克制，一次看完全部数据。</p>
         </div>
         <span className="page-badge">

@@ -57,7 +57,7 @@ export default function ChampionPage() {
   }, [id, detail, reloadKey]);
 
   const backLink = (
-    <Link to="/champions" className="cp-back">
+    <Link viewTransition to="/arenas?tab=champions" className="cp-back">
       ‹ 返回英雄排行
     </Link>
   );

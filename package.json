@@ -10,16 +10,18 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:folia": "vite build --config vendor/folia/vite.config.mjs",
+    "prebuild": "npm run check:folia && npm run build:folia",
+    "predev": "npm run build:folia",
+    "check:folia": "npm run typecheck --workspace vendor/folia"
   },
   "dependencies": {
-    "@chenglou/pretext": "^1.0.0",
     "@gsap/react": "^2.1.2",
     "animal-island-ui": "4.0.2",
     "gsap": "^3.13.0",
-    "pixi.js": "^8.24.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-router-dom": "^7.9.6"
   },
   "devDependencies": {
@@ -28,5 +30,8 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
-  }
+  },
+  "workspaces": [
+    "vendor/folia"
+  ]
 }

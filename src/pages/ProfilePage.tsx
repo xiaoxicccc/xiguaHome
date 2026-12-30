@@ -1,257 +1,259 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Avatar, Button, Card, Time, Tooltip } from "animal-island-ui";
-import { useReveal } from "../animations/gsap";
-import {
-  ArrowRightIcon,
-  ArrowUpIcon,
-  LinkIcon,
-  MusicIcon,
-  SearchIcon,
-  TrophyIcon,
-} from "../components/profile/profileIcons";
-import { fetchWeather, type WeatherInfo } from "../lib/weather";
+import { useSiteTheme } from "../components/SiteTheme";
+import { useBubbles } from "../components/profile/useBubbles";
+import { Background, Button, Card, Switch, Typewriter } from "animal-island-ui";
+import { IslandSticker, StickerField } from "../components/profile/IslandSticker";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import { ArrowRightIcon, FireworkIcon, RefreshIcon } from "../components/profile/profileIcons";
+import { useFireworks } from "../components/profile/useFireworks";
+import { BackdropType, Orbit, QuickAccess } from "../components/profile/QuickAccess";
+import { useProfileMotion } from "../components/profile/useProfileMotion";
+import SiteHeader, { APP_ENTRIES } from "../components/profile/SiteHeader";
+import type { useSiteMotion } from "../hooks/useSiteMotion";
+import rooftop from "../assets/profile/rooftop.webp";
+import title from "../assets/profile/title.webp";
 import "../styles/profile.css";
-
-const DEFAULT_TIP = "从这里逛逛本站";
-
-// 快捷入口：常用功能一屏直达
-const QUICK_LINKS = [
-  { to: "/arenas", label: "海克斯大乱斗", tip: "查战绩、看排行", icon: SearchIcon },
-  { to: "/music", label: "音乐坞", tip: "去音乐坞听首歌", icon: MusicIcon },
-];
-
-interface AppEntry {
-  to: string;
-  name: string;
-  desc: string;
-  tags: string[];
-  icon: typeof TrophyIcon;
-  tone: "arena" | "music";
-}
-
-// 应用中心：同类功能收进一个入口，具体模块在入口内用 tabs 切换
-const APP_ENTRIES: AppEntry[] = [
-  {
-    to: "/arenas",
-    name: "海克斯大乱斗",
-    desc: "隐藏分查询、英雄与海克斯排行、概率统计、趣味榜单和装备排行，一个入口全部看完。",
-    tags: ["查分", "英雄排行", "海克斯排行", "海克斯概率", "趣味榜单", "装备排行"],
-    icon: TrophyIcon,
-    tone: "arena",
-  },
-  {
-    to: "/music",
-    name: "音乐坞",
-    desc: "多音源搜索与在线试听，支持无损音质和沉浸式歌词舞台。",
-    tags: ["多源搜索", "无损音质", "沉浸歌词"],
-    icon: MusicIcon,
-    tone: "music",
-  },
-];
+import "../styles/profile-motion.css";
 
 interface Hitokoto {
   text: string;
   from: string;
 }
 
-// 本地句子先立即展示，远端一言回来后再替换，避免卡片长时间空白
 const LOCAL_QUOTES: Hitokoto[] = [
   { text: "愿你今天的大乱斗，把把都是天胡开局。", from: "西瓜的家" },
   { text: "输赢看淡，下一把照样冲。", from: "西瓜的家" },
   { text: "海克斯乱斗，快乐才是第一羁绊。", from: "西瓜的家" },
 ];
 
-export default function ProfilePage() {
-  const navigate = useNavigate();
-  const scopeRef = useRef<HTMLDivElement>(null);
-  const [hitokoto, setHitokoto] = useState<Hitokoto>(LOCAL_QUOTES[0]);
-  const [weather, setWeather] = useState<WeatherInfo | null>(null);
-  const [weatherError, setWeatherError] = useState(false);
-  const [socialTip, setSocialTip] = useState(DEFAULT_TIP);
+function DailyQuote({ typewriter }: { typewriter: boolean }) {
+  const [quote, setQuote] = useState(LOCAL_QUOTES[0]);
+  const [index, setIndex] = useState(0);
 
-  useReveal(scopeRef, { distance: 10, stagger: 0.05, duration: 0.4 });
-
-  // 通过站内代理请求一言，失败时保留当前句子不动
-  const requestHitokoto = useCallback(async () => {
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 6000);
-    try {
-      const res = await fetch("/api/hitokoto", { signal: controller.signal });
-      if (!res.ok) return;
-      const data = (await res.json()) as Hitokoto;
-      if (data.text) setHitokoto(data);
-    } catch {
-      // 请求失败时保留本地或上一条句子，不阻塞页面
-    } finally {
-      window.clearTimeout(timer);
-    }
-  }, []);
-
-  useEffect(() => {
-    void requestHitokoto();
-  }, [requestHitokoto]);
-
-  // 天气：优先浏览器定位，成功结果缓存 12 小时
-  useEffect(() => {
-    let alive = true;
-    fetchWeather()
-      .then((info) => {
-        if (alive) setWeather(info);
+    fetch("/api/hitokoto", { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data: Hitokoto = await res.json();
+        if (!controller.signal.aborted && data.text) setQuote(data);
       })
       .catch(() => {
-        if (alive) setWeatherError(true);
-      });
+        /* 保留本地句子 */
+      })
+      .finally(() => window.clearTimeout(timer));
     return () => {
-      alive = false;
+      controller.abort();
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [index]);
 
-  // 点击换句：先立刻切到下一条本地句子，再异步拉一条远端一言
-  const refreshHitokoto = useCallback(() => {
-    setHitokoto((current) => {
-      const index = LOCAL_QUOTES.findIndex((item) => item.text === current.text);
-      return LOCAL_QUOTES[(index + 1) % LOCAL_QUOTES.length];
-    });
-    void requestHitokoto();
-  }, [requestHitokoto]);
-
-  const handleHitokotoKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      refreshHitokoto();
-    },
-    [refreshHitokoto],
-  );
-
-  const weatherText = weather
-    ? `${weather.city} ${weather.text} ${weather.temperature}℃ ${weather.windDirection}风 ${weather.windPower} 级`
-    : weatherError
-      ? "天气暂时获取失败"
-      : "正在获取天气…";
+  function refresh() {
+    const next = (index + 1) % LOCAL_QUOTES.length;
+    setIndex(next);
+    setQuote(LOCAL_QUOTES[next]);
+  }
 
   return (
-    <div className="profile-page" ref={scopeRef}>
-      {/* 顶部向上引导，点击进入海克斯大乱斗 */}
-      <Link to="/arenas" className="profile-scrolltop" aria-label="进入海克斯大乱斗" title="开始查分">
-        <ArrowUpIcon />
-      </Link>
+    <button className="profile-quote" type="button" onClick={refresh} title="点击换一句">
+      <span key={quote.text} className="profile-verse" aria-live="polite">
+        {typewriter ? <Typewriter speed={42}>{quote.text}</Typewriter> : quote.text}
+      </span>
+      <span className="profile-author">
+        {quote.from && <span>—— {quote.from}</span>}
+        <RefreshIcon />
+      </span>
+    </button>
+  );
+}
 
-      <section className="profile-stage">
-        <div className="profile-left">
-          <div className="profile-brand" data-reveal>
-            <Avatar size={108} shape="circle" className="profile-logo">
-              瓜
-            </Avatar>
-            <div className="profile-name">
-              <strong>西瓜的家</strong>
-              <span>ARAM MAYHEM</span>
-            </div>
-          </div>
+function trackLight(event: PointerEvent<HTMLAnchorElement>) {
+  if (event.pointerType !== "mouse") return;
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty("--x", `${event.clientX - rect.left}px`);
+  card.style.setProperty("--y", `${event.clientY - rect.top}px`);
+}
 
-          <Card className="profile-quote" data-reveal>
-            <span className="profile-quote-mark" aria-hidden="true">
-              “
-            </span>
-            <div className="profile-quote-text">
-              <p className="profile-hello">Hello World !</p>
-              <p>欢迎来到西瓜的家，海克斯大乱斗战绩、排行和好听的歌都在这里。</p>
-            </div>
-            <span className="profile-quote-mark is-close" aria-hidden="true">
-              ”
-            </span>
-          </Card>
-
-          <div className="profile-social" onMouseLeave={() => setSocialTip(DEFAULT_TIP)} data-reveal>
-            <div className="profile-social-links">
-              {QUICK_LINKS.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <Tooltip key={item.to} title={item.tip} placement="top">
-                    <Button
-                      type="text"
-                      size="middle"
-                      className="profile-social-btn"
-                      aria-label={item.label}
-                      icon={<IconComponent />}
-                      onClick={() => navigate(item.to)}
-                      onMouseEnter={() => setSocialTip(item.tip)}
-                    />
-                  </Tooltip>
-                );
-              })}
-            </div>
-            <span className="profile-social-tip">{socialTip}</span>
-          </div>
-        </div>
-
-        <div className="profile-right">
-          <div className="profile-func">
+function AppEntries({ motion }: { motion: boolean }) {
+  const { island } = useSiteTheme();
+  return (
+    <section className="profile-entries" aria-label="应用中心">
+      {APP_ENTRIES.map(({ to, name, label, desc, action, icon: Icon, art, tone }) => (
+        <Link
+          viewTransition
+          key={to}
+          to={to}
+          className={`profile-entry profile-entry-${tone}`}
+          onPointerMove={motion ? trackLight : undefined}
+        >
+          {island ? (
             <Card
-              hoverable
-              className="profile-card profile-hitokoto"
-              onClick={refreshHitokoto}
-              role="button"
-              tabIndex={0}
-              title="点击换一句"
-              onKeyDown={handleHitokotoKeyDown}
-              data-reveal
+              pattern={tone === "arena" ? "app-yellow" : "app-pink"}
+              className="island-entry-art"
             >
-              <p className="profile-hitokoto-text">{hitokoto.text}</p>
-              {hitokoto.from ? (
-                <span className="profile-hitokoto-from">-「 {hitokoto.from} 」</span>
-              ) : null}
+              <IslandSticker name={tone === "arena" ? "arena" : "music"} />
             </Card>
+          ) : (
+            <img src={art} alt="" draggable="false" />
+          )}
+          <span className="profile-category">
+            <Icon />
+            {label}
+          </span>
+          <h2>{name}</h2>
+          <span className="profile-description">{desc}</span>
+          <span className="profile-action">
+            {action}
+            <ArrowRightIcon />
+          </span>
+        </Link>
+      ))}
+    </section>
+  );
+}
 
-            <Card className="profile-card profile-clock" data-reveal>
-              <Time
-                className="profile-time"
-                locale="zh-cn"
-                dateFormat="YYYY 年 M 月 D 日"
-                weekdayFormat="dddd"
-              />
-              <div className="profile-weather" title={weatherText}>
-                {weatherText}
-              </div>
-            </Card>
-          </div>
-        </div>
-      </section>
+export default function ProfilePage() {
+  const { motion, changeMotion } = useOutletContext<ReturnType<typeof useSiteMotion>>();
+  const page = useRef<HTMLDivElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
+  const { island } = useSiteTheme();
+  const fireworks = useFireworks(sky, motion && !island);
+  const bubbles = useBubbles(sky, motion && island);
+  const launch = island ? bubbles : fireworks;
+  useProfileMotion(page, motion, island);
 
-      <section className="profile-entries" data-reveal>
-        <div className="profile-links-head">
-          <LinkIcon />
-          <span>应用中心</span>
-        </div>
+  function jump(toDeck: boolean) {
+    const target = page.current?.querySelector<HTMLElement>(
+      toDeck ? "#quick-title" : ".profile-logo",
+    );
+    target?.focus({ preventScroll: true });
+    const top = toDeck ? page.current?.querySelector<HTMLElement>(".profile-quick")?.offsetTop : 0;
+    window.scrollTo({ top, behavior: motion ? "smooth" : "instant" });
+  }
 
-        <div className="profile-entry-grid">
-          {APP_ENTRIES.map((entry) => {
-            const IconComponent = entry.icon;
-            return (
-              <Link key={entry.to} to={entry.to} className="profile-entry-link">
-                <Card hoverable className={`profile-entry is-${entry.tone}`}>
-                  <span className="profile-entry-icon">
-                    <IconComponent />
-                  </span>
-                  <div className="profile-entry-body">
-                    <strong>{entry.name}</strong>
-                    <p>{entry.desc}</p>
-                    <div className="profile-entry-tags">
-                      {entry.tags.map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
-                    </div>
+  return (
+    <div ref={page} className="profile-page" data-motion={motion}>
+      {island && <Background className="island-wallpaper" aria-hidden="true" />}
+      <div className="profile-reel">
+        <div className="profile-camera">
+          {motion && <BackdropType />}
+          <div className="profile-cover">
+            <SiteHeader />
+            <main>
+              <section
+                className="profile-stage"
+                aria-label="西瓜的家"
+                onClick={(event) => {
+                  if (event.target !== event.currentTarget) return;
+                  launch(event.nativeEvent.offsetX, event.nativeEvent.offsetY);
+                }}
+              >
+                {island ? (
+                  <Background type="dots-dark-green" className="profile-scene" aria-hidden="true">
+                    <StickerField />
+                  </Background>
+                ) : (
+                  <div className="profile-scene" aria-hidden="true">
+                    <img src={rooftop} alt="" fetchPriority="high" />
+                    {motion && (
+                      <div className="profile-meteors">
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+                    )}
                   </div>
-                  <span className="profile-entry-go" aria-hidden="true">
-                    <ArrowRightIcon />
-                  </span>
-                </Card>
-              </Link>
-            );
-          })}
+                )}
+                {motion && (
+                  <canvas
+                    key={island ? "day" : "night"}
+                    className="profile-fireworks"
+                    ref={sky}
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="profile-intro">
+                  <div className="profile-kicker" aria-hidden="true">
+                    <span>
+                      {Array.from(island ? "XIGUA HOME" : "WELCOME HOME", (char, i) => (
+                        <i key={i}>{char}</i>
+                      ))}
+                    </span>
+                  </div>
+                  <h1>
+                    {island ? (
+                      <span className="island-wordmark">
+                        {Array.from("西瓜的家", (char) => (
+                          <span key={char}>{char}</span>
+                        ))}
+                      </span>
+                    ) : (
+                      <img src={title} alt="西瓜的家" fetchPriority="high" />
+                    )}
+                    {motion && !island && (
+                      <span className="profile-glyphs" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    )}
+                  </h1>
+                  <DailyQuote typewriter={island && motion} />
+                </div>
+              </section>
+              <AppEntries motion={motion} />
+            </main>
+            <div className="profile-footer">
+              <small>
+                © {new Date().getFullYear()} 西瓜的家
+                <span>非官方粉丝作品 · 数据来自 AramKit 公开接口</span>
+              </small>
+              <div className="profile-effects">
+                <button type="button" className="profile-jump" onClick={() => jump(true)}>
+                  快捷入口 <ArrowRightIcon />
+                </button>
+                {island ? (
+                  <>
+                    {motion && <Button onClick={() => launch()}>吹泡泡</Button>}
+                    <label className="island-motion">
+                      动态效果{" "}
+                      <Switch
+                        checked={motion}
+                        size="small"
+                        aria-label="动态效果"
+                        onChange={changeMotion}
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    {motion && (
+                      <button type="button" onClick={() => launch()}>
+                        <FireworkIcon />
+                        放烟花
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={motion}
+                      onClick={() => changeMotion(!motion)}
+                    >
+                      动态效果
+                      <span className="profile-switch" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+          {motion && <Orbit />}
         </div>
-      </section>
+      </div>
+      <QuickAccess onBack={() => jump(false)} />
     </div>
   );
 }

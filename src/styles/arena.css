@@ -1,57 +1,143 @@
-/* 海克斯大乱斗聚合页：顶部 tabs 切换各功能模块，沿用动物岛奶油风格 */
-
-.arena-page {
-  display: flex;
-  flex-direction: column;
-}
-
-.arena-tabs {
-  background: transparent;
+.arena-page .arena-tabs {
+  background: none;
   border: none;
   border-radius: 0;
   overflow: visible;
 }
-
-/* 组件库 Tabs 自带底色与内边距，这里只保留胶囊选项条并让内容区铺满 */
 .arena-tabs > [role="tablist"] {
   position: sticky;
-  top: 10px;
+  top: 8px;
   z-index: 40;
   display: flex;
-  gap: 6px;
-  margin-bottom: 18px;
-  padding: 10px 12px;
+  gap: 5px;
+  margin-bottom: 16px;
+  padding: 6px;
   overflow-x: auto;
-  border: 2px solid var(--hd-line-strong);
-  border-radius: 24px;
-  background: var(--hd-panel);
+  border: 1px solid var(--hd-line-strong);
+  border-radius: 16px;
+  background: #0c1430e8;
+  backdrop-filter: blur(18px);
   box-shadow: var(--hd-shadow);
   scrollbar-width: none;
 }
-
-.arena-tabs > [role="tablist"]::-webkit-scrollbar {
+.arena-page .arena-tabs [role="tab"] {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--hd-text);
+  background: transparent;
+  border: none;
+  border-radius: 11px;
+  box-shadow: none;
+  transition:
+    color 0.22s,
+    background 0.22s;
+}
+.arena-tabs [role="tab"] [aria-hidden] {
   display: none;
 }
-
-.arena-tabs [role="tab"] {
-  flex: 0 0 auto;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
+.arena-page .arena-tabs [role="tab"]:hover {
+  color: var(--accent);
+  background: var(--hd-teal-soft);
 }
-
-.arena-tabs > [role="tabpanel"] {
+.arena-page .arena-tabs [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+  background: linear-gradient(110deg, #1e4c65, #163757);
+  box-shadow: inset 0 0 0 1px #64ecff61;
+}
+.arena-page .arena-tabs > [role="tabpanel"] {
   padding: 0;
   border-radius: 0;
   background: transparent;
   animation: none;
 }
+@media (max-width: 660px) {
+  .arena-page .arena-tabs [role="tab"] {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .arena-tabs > [role="tablist"] {
+    margin-bottom: 12px;
+  }
+}
 
-/* 各功能模块自带页面容器宽度，嵌进 tabs 后改为铺满 */
-.arena-tabs .home,
-.arena-tabs .rank-page,
-.arena-tabs .champions-page {
-  width: 100%;
-  margin-inline: 0;
+.rating-number {
+  text-shadow: 0 0 22px #40d9ff47;
+}
+.eval-meter {
+  height: 7px;
+  border-radius: 7px;
+  background: #080e259c;
+}
+.eval-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff77b4, #ffdc80);
+  box-shadow: 0 0 12px #ff957942;
+  transform-origin: left;
+}
+:root[data-motion="true"] .eval-meter i {
+  animation: fill-meter 0.86s ease-out;
+}
+@keyframes fill-meter {
+  from {
+    transform: scaleX(0);
+  }
+}
+.overview-block .overview-grid > div {
+  border: 0;
+  background: none;
+}
+@media (max-width: 600px) {
+  .player-card {
+    padding: 16px 12px;
+  }
+  .player-body {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .score-block,
+  .eval-block,
+  .overview-block {
+    padding: 12px;
+  }
+  .player-head {
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+  .head-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .record {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .identity h2 {
+    font-size: 21px;
+  }
+  .overview-grid {
+    gap: 8px;
+  }
+  .overview-block .overview-grid > div {
+    padding: 4px 8px;
+  }
+  .rating-line {
+    gap: 2px;
+  }
+  .rating-line small {
+    font-size: 12px;
+  }
+  .rating-sub b {
+    white-space: nowrap;
+  }
+  .eval-value {
+    font-size: 30px;
+  }
 }

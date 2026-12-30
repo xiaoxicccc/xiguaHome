@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Button, Card, CountUp, Progress } from "animal-island-ui";
+import { Button, Card, CountUp } from "animal-island-ui";
 import type { PlayerData } from "../../api/types";
 import { formatDuration, pct, timeAgo } from "../../lib/format";
 import { matchAwards, summarize } from "../../lib/summary";
@@ -104,7 +104,6 @@ export default function PlayerResult({ player, onSelectPlayer, onOpenPoster }: P
               duration={0.9}
               easing="easeOutCubic"
               isCounting
-              celebrate={{ text: "当当！" }}
             />
             <small>分</small>
           </div>
@@ -124,7 +123,16 @@ export default function PlayerResult({ player, onSelectPlayer, onOpenPoster }: P
           </p>
           <p className="eval-comment">{comment}</p>
           {score !== null ? (
-            <Progress percent={score} size="small" aria-label="综合评价" />
+            <div
+              className="eval-meter"
+              role="meter"
+              aria-label="综合评价"
+              aria-valuenow={score}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <i style={{ width: score + "%" }} />
+            </div>
           ) : null}
         </section>
 

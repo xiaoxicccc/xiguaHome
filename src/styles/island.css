@@ -1,0 +1,912 @@
+/* 主题切换保留在导航中，页面地址可以直接分享。 */
+.profile-header .theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid #ffffff50;
+  border-radius: 32px;
+  background: #142045;
+  color: white;
+  font-weight: 800;
+  font-size: 14px;
+}
+.profile-header .theme-switch svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 1000px) {
+  .profile-header .profile-conditions {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  .app-shell .profile-header .profile-info {
+    display: flex;
+    margin-left: 0;
+  }
+  .app-shell .profile-header :is(.profile-clock, .profile-fullscreen, .profile-logo span),
+  .theme-switch span {
+    display: none;
+  }
+  .profile-header .theme-switch {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .profile-header {
+    gap: 12px;
+  }
+}
+@media (max-width: 490px) {
+  .profile-header .profile-logo span {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .profile-header .profile-clock {
+    display: none;
+  }
+  .app-shell .profile-header nav {
+    gap: 9px;
+  }
+}
+:root[data-theme="island"] {
+  --hd-text: #675139;
+  --hd-strong: #4e3926;
+  --hd-muted: #887055;
+  --hd-teal: #198574;
+  --hd-teal-deep: #126c60;
+  --hd-teal-soft: #d7f6e9;
+  --hd-green: #218658;
+  --hd-red: #c04456;
+  --hd-gold: #e8a533;
+  --hd-gold-deep: #95600a;
+  --hd-line: #e9dec8;
+  --hd-line-strong: #e3d4bb;
+  --hd-panel: #fffdf5;
+  --hd-cream: #fff9e8;
+  --hd-inset: #f6efdc;
+  --hd-hover: #f9f4e5;
+  --hd-shadow: 0 5px 0 #8e765124, 0 8px 16px #80613809;
+  --hd-shadow-sm: 0 3px 0 #8e765121;
+  --hd-radius-lg: 26px;
+  --hd-radius: 18px;
+  --mint: #17634f;
+  --island-grass: #7bc9a3;
+  --island-ink: #285747;
+  --island-paper: #fff8df;
+  --island-font: Nunito, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f7f3df;
+  body {
+    background: transparent;
+    font-family: var(--island-font);
+  }
+  .profile-page,
+  .app-shell {
+    --accent-font: var(--island-font);
+    --mint: #17634f;
+    --accent: var(--hd-teal-deep);
+    font-family: var(--island-font);
+    color: var(--hd-text);
+    background: transparent;
+    color-scheme: light;
+  }
+  .island-wallpaper {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .app-shell::before,
+  .profile-scene::after,
+  .profile-header nav [aria-current]::after {
+    display: none;
+  }
+  .profile-header {
+    color: var(--island-ink);
+    font-weight: 800;
+    gap: clamp(18px, 3vw, 62px);
+  }
+  .profile-logo {
+    color: var(--hd-strong);
+    font-weight: 1000;
+  }
+  .profile-logo svg {
+    filter: drop-shadow(0 2px 0 #0001);
+  }
+  .profile-logo span {
+    transform: rotate(-4deg);
+    letter-spacing: 0.015em;
+  }
+  .profile-info {
+    text-shadow: none;
+    font-weight: 750;
+  }
+  .profile-clock::before {
+    background: #2857474d;
+  }
+  .profile-clock b {
+    font-weight: 900;
+  }
+  .profile-header nav {
+    gap: 4px;
+  }
+  .profile-header nav a,
+  .theme-switch,
+  .profile-fullscreen {
+    color: var(--island-ink);
+    border: none;
+    padding: 0 clamp(12px, 1.3vw, 22px);
+    height: 38px;
+    border-radius: 30px;
+  }
+  .profile-header nav :is([aria-current], a:hover),
+  .theme-switch,
+  .profile-fullscreen {
+    color: var(--hd-strong);
+    background: var(--island-paper);
+    box-shadow: 0 4px 0 #66523138;
+  }
+  .app-shell .profile-header nav :is([aria-current], a:hover),
+  .app-shell .profile-header :is(.theme-switch, .profile-fullscreen) {
+    background: #a4e0c1;
+    box-shadow: 0 4px 0 #78b99a;
+  }
+  .profile-header .profile-fullscreen {
+    width: 38px;
+    padding: 0;
+  }
+  .profile-header .theme-switch {
+    padding-inline: 13px;
+  }
+  .profile-header :is(button, nav a):active {
+    translate: 0 2px;
+    box-shadow: none;
+  }
+  .profile-header button:hover {
+    background: #ffdc7d;
+    color: #533c28;
+  }
+
+  /* 首屏的剪裁、贴纸浮动、滚轮缩放分别交给独立图层。 */
+  .profile-page {
+    --content: min(85%, 1450px);
+  }
+  .profile-cover {
+    background: var(--island-grass);
+    box-shadow:
+      0 0 0 10px var(--island-paper),
+      0 24px 0 #795e3a30,
+      0 36px 60px #6643222b;
+  }
+  .profile-camera,
+  .profile-quick {
+    background: transparent;
+  }
+  .profile-stage {
+    min-height: 390px;
+    padding-block: calc(var(--header) + 20px) 45px;
+  }
+  .profile-stage .profile-scene {
+    height: 148%;
+    background-color: var(--island-grass);
+    position: absolute;
+    clip-path: none;
+  }
+  .sticker-field {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 67.57%;
+    pointer-events: none;
+  }
+  .island-sticker {
+    width: var(--size, 10%);
+    height: auto;
+    filter: drop-shadow(0 5px 0 #72563624);
+    pointer-events: none;
+  }
+  .sticker-field .island-sticker,
+  .island-banner .island-sticker {
+    position: absolute;
+    rotate: var(--angle, 0deg);
+  }
+  .sticker-field .sticker-melon {
+    --size: min(22vw, 44vh);
+    left: 3%;
+    top: 25%;
+    --angle: -21deg;
+  }
+  .sticker-field .sticker-star {
+    --size: min(11vw, 21vh);
+    left: 22%;
+    top: 65%;
+    --angle: 15deg;
+  }
+  .sticker-field .sticker-fish {
+    --size: min(21vw, 41vh);
+    right: 1%;
+    top: 47%;
+    --angle: -16deg;
+  }
+  .sticker-field .sticker-heart {
+    --size: min(10vw, 19vh);
+    right: 20%;
+    top: 21%;
+    --angle: 17deg;
+  }
+  .sticker-field .sticker-fun {
+    --size: min(7vw, 13vh);
+    left: -1%;
+    top: 80%;
+    --angle: 12deg;
+  }
+  .profile-intro {
+    text-align: center;
+  }
+  .profile-kicker {
+    justify-content: center;
+    font-weight: 1000;
+    color: var(--island-ink);
+    text-shadow: none;
+    letter-spacing: 0.36em;
+  }
+  .profile-kicker::before,
+  .profile-kicker::after {
+    content: "";
+    width: 26px;
+    height: 3px;
+    border-radius: 4px;
+    background: currentColor;
+    box-shadow: none;
+  }
+  .profile-intro h1 {
+    mix-blend-mode: normal;
+    width: auto;
+    margin: 16px 0 30px;
+    font: 1000 clamp(58px, min(8.6vw, 14svh), 156px)/1.12 var(--island-font);
+    letter-spacing: 0.025em;
+    color: var(--island-paper);
+    -webkit-text-stroke: 0.027em;
+    text-shadow:
+      0 0.025em 0 #f2dfa9,
+      0 0.064em 0 #745338,
+      0 0.085em 0 #745338,
+      0 0.12em 0 #3d603232;
+  }
+  .island-wordmark span {
+    display: inline-block;
+    rotate: -4deg;
+  }
+  .island-wordmark span:nth-child(even) {
+    rotate: 4deg;
+    translate: 0 -0.035em;
+  }
+  .profile-page .profile-quote {
+    color: #234f41;
+    font-weight: 750;
+    text-shadow: none;
+    text-align: center;
+    margin: auto;
+    width: min(50vw, 680px);
+    max-width: 100%;
+    min-height: 65px;
+  }
+  .profile-author {
+    justify-content: center;
+    color: var(--island-ink);
+    margin-top: 4px;
+    gap: 10px;
+  }
+  .profile-quote:hover .profile-author svg {
+    color: var(--hd-strong);
+  }
+  .profile-entries {
+    max-width: 1220px;
+  }
+  .profile-entry {
+    --accent: 34 139 115;
+    --tint: 255 253 242;
+    color: var(--hd-strong);
+    background: #fff9e5;
+    border-radius: clamp(23px, 2.3vw, 45px);
+    box-shadow:
+      0 7px 0 #5b81635c,
+      0 16px 22px #31785914;
+    padding: clamp(22px, 2vw, 34px) 6%;
+    min-height: 0;
+  }
+  .profile-entry-music {
+    --accent: 192 78 95;
+  }
+  .profile-entry::before {
+    display: none;
+  }
+  .profile-entry::after {
+    box-shadow: none;
+  }
+  .profile-entry .island-entry-art {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 40%;
+    border: none;
+    padding: 0;
+    border-radius: 50% 0 0 40% / 85% 0 0 95%;
+    z-index: -1;
+  }
+  .profile-entry .island-sticker {
+    width: 74%;
+    max-height: 90%;
+    rotate: 12deg;
+  }
+  .profile-entry-arena .island-sticker {
+    rotate: -13deg;
+  }
+  .profile-category {
+    font-weight: 1000;
+    letter-spacing: 0.14em;
+  }
+  .profile-entry h2 {
+    font-weight: 900;
+    margin: 0.28em 0 0.18em;
+  }
+  .profile-description {
+    color: #826445;
+    text-shadow: none;
+    font-weight: 600;
+  }
+  .profile-action {
+    margin-top: 1.1em;
+    border: none;
+    background: rgb(var(--accent));
+    color: white;
+    box-shadow: 0 4px 0 #5f4d343d;
+    height: 2.55em;
+  }
+  .profile-entry:hover .profile-action {
+    background: #ffdc72;
+    color: var(--hd-strong);
+    box-shadow: 0 4px 0 #a967392b;
+  }
+  .profile-entry:hover {
+    box-shadow:
+      0 10px 0 #579c79,
+      0 18px 28px #3965422b;
+  }
+  .profile-entry:hover::after {
+    background: radial-gradient(180px circle at var(--x) var(--y), #ffffff25, transparent);
+    box-shadow: inset 0 0 0 3px #fff9e5;
+  }
+  .profile-footer,
+  .profile-page .profile-jump,
+  .profile-effects svg {
+    color: var(--island-ink);
+    font-weight: 800;
+  }
+  .profile-effects {
+    gap: 18px;
+  }
+  .island-motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .profile-effects .profile-jump {
+    font-size: 15px;
+  }
+  .profile-page .profile-type {
+    color: #93d8bc;
+    font-style: normal;
+    letter-spacing: -0.015em;
+  }
+  .profile-type div:last-child {
+    -webkit-text-stroke: 3px #f2af75;
+  }
+  .profile-page .profile-orbit {
+    stroke: #ff975b;
+    stroke-width: 6;
+    filter: drop-shadow(0 3px 0 #9f550f30);
+  }
+  .profile-orbit path + path {
+    stroke: #f47176;
+  }
+  .quick-heading h2 {
+    margin-top: 10px;
+    line-height: 1;
+  }
+  .quick-card {
+    background: var(--island-paper);
+    border: 6px solid #fffdf0;
+    box-shadow:
+      0 7px 0 #dbc9a7,
+      -5px 10px 16px #72563633;
+    color: var(--hd-strong);
+  }
+  .quick-card::after {
+    display: none;
+  }
+  .quick-card:hover {
+    box-shadow:
+      0 8px 0 #d3b786,
+      0 18px 24px #72563633;
+  }
+  .island-shortcut {
+    padding: 0;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .island-shortcut .island-sticker {
+    width: 73%;
+    rotate: -10deg;
+    max-height: 60%;
+  }
+  .quick-number,
+  .quick-label,
+  .quick-label svg {
+    color: var(--hd-strong);
+    text-shadow: none;
+    font-weight: 900;
+  }
+  .quick-number {
+    opacity: 0.75;
+  }
+  .quick-label {
+    left: 8%;
+    right: 14%;
+  }
+  .profile-quick .profile-jump {
+    padding: 0 24px;
+    background: white;
+    border-radius: 32px;
+    box-shadow: var(--hd-shadow-sm);
+  }
+}
+@keyframes island-bob {
+  to {
+    translate: 0 -7%;
+    rotate: calc(var(--angle, 0deg) + 7deg);
+  }
+}
+:root[data-theme="island"][data-motion="true"] {
+  :is(.sticker-field, .island-banner) .island-sticker {
+    animation: island-bob 2.6s ease-in-out infinite alternate;
+  }
+  :is(.sticker-field, .island-banner) .island-sticker:nth-child(2n) {
+    animation-delay: -1.7s;
+    animation-duration: 2s;
+  }
+  :is(.sticker-field, .island-banner) .island-sticker:nth-child(3n) {
+    animation-delay: -2.1s;
+    animation-duration: 3s;
+  }
+  :is(.profile-entry, .quick-card) .island-sticker {
+    transition:
+      rotate 0.46s cubic-bezier(0.15, 1.75, 0.4, 1),
+      scale 0.42s cubic-bezier(0.15, 1.75, 0.4, 1);
+  }
+  :is(.profile-entry, .quick-card):hover .island-sticker {
+    rotate: 6deg;
+    scale: 1.14;
+  }
+  .profile-entry-music:hover .island-sticker {
+    rotate: -6deg;
+  }
+}
+/* 复用主题变量驱动战绩、排行榜、搜索结果和播放列表。 */
+:root[data-theme="island"] {
+  .app-shell.is-music {
+    --hd-teal: #be5164;
+    --hd-teal-deep: #9e3d52;
+    --hd-teal-soft: #ffe5e4;
+    --hd-hover: #fff0e6;
+    --hd-panel: #fffdf5;
+    --hd-inset: #f8f1e6;
+    --hd-line-strong: #e3d4bb;
+    --accent: var(--hd-teal-deep);
+  }
+  .search-banner,
+  .arena-page .page-head {
+    background: #c6efdb;
+    border: 0;
+    box-shadow: var(--hd-shadow);
+  }
+  .search-banner::before,
+  .search-banner::after,
+  .arena-page .page-head::before {
+    display: none;
+  }
+  .island-banner {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .island-banner :is(.sticker-arena, .sticker-music) {
+    --size: 21%;
+    right: 9%;
+    height: 90%;
+    top: 6%;
+    --angle: 12deg;
+  }
+  .island-banner .sticker-arena {
+    --angle: -13deg;
+  }
+  .island-banner .sticker-star {
+    --size: 8%;
+    right: 31%;
+    top: 11%;
+    --angle: -12deg;
+  }
+  .island-banner :is(.sticker-heart, .sticker-augments) {
+    --size: 7%;
+    right: 3%;
+    bottom: 6%;
+    --angle: 12deg;
+  }
+  .banner-label {
+    font-style: normal;
+  }
+  .search-banner h1,
+  .arena-page .page-title {
+    color: var(--hd-strong);
+    transform: none;
+    text-shadow: none;
+  }
+  .search-banner h1 {
+    font-size: 28px;
+    margin: 9px 0 18px;
+  }
+  .arena-page .page-sub {
+    color: var(--island-ink);
+  }
+  .arena-page .page-badge,
+  .recent-item,
+  .music-quick .filter-chip {
+    border: 0;
+    background: #fffdf2;
+    color: var(--hd-text);
+  }
+  .music-quick .filter-chip:hover {
+    background: #fff4ca;
+  }
+  .banner-search {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .banner-search > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .banner-search input {
+    min-width: 0;
+  }
+  .banner-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+  .banner-search button[type="submit"] {
+    flex: none;
+  }
+  .arena-page .arena-tabs > [role="tablist"] {
+    background: var(--hd-panel);
+    border-radius: 36px;
+    box-shadow: var(--hd-shadow-sm);
+  }
+  .arena-page .arena-tabs [role="tab"] {
+    border-radius: 32px;
+  }
+  .arena-page .arena-tabs [role="tab"][aria-selected="true"] {
+    background: #9ee5cf;
+    color: var(--island-ink);
+    box-shadow: inset 0 -3px #398b7b2e;
+  }
+  .site-main .rating-number {
+    text-shadow: none;
+  }
+  .eval-meter {
+    background: #ddd1ba;
+  }
+  .site-main
+    :is(.filter-chip.is-active, .music-library-playall, .music-sidebar-form button, .music-play) {
+    color: white;
+  }
+  .site-main .filter-chip.is-active {
+    box-shadow: 0 3px 0 #76503430;
+  }
+  .music-library-hero {
+    background: linear-gradient(105deg, #fff1ea, #fffdf5 65%);
+  }
+  .music-library-hero-icon {
+    background: #ffc5c1;
+    border: 4px solid #fff9e2;
+    box-shadow: 0 4px 0 #795b4925;
+    color: #c15164;
+  }
+  .music-library-hero-icon svg {
+    color: inherit;
+  }
+  .music-library-group:has(.music-library-empty) {
+    background: var(--hd-panel);
+  }
+  .music-wave i {
+    background: linear-gradient(#ffa4a3, #f4bc68);
+    box-shadow: none;
+  }
+  .syn-chip,
+  .syn-badge,
+  .tip-rank[data-rarity="prismatic"] {
+    color: #734795;
+  }
+  .tip-rank[data-rarity="silver"] {
+    color: #635d63;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="island"][data-motion="true"]::view-transition-image-pair(root) {
+    background: #fff2bf;
+  }
+  :root[data-theme="island"][data-motion="true"]::view-transition-new(root) {
+    animation: island-open 0.76s cubic-bezier(0.72, 0, 0.16, 1) both;
+  }
+  :root[data-theme="island"][data-motion="true"]::view-transition-old(root) {
+    animation: island-close 0.65s ease-in both;
+  }
+}
+@keyframes island-open {
+  from {
+    clip-path: circle(0% at 50% 54%);
+    transform: scale(0.72) rotate(-6deg);
+  }
+  to {
+    clip-path: circle(82% at 50% 54%);
+    transform: none;
+  }
+}
+@keyframes island-close {
+  to {
+    opacity: 0.15;
+    transform: scale(1.13) rotate(3deg);
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1050px) {
+  :root[data-theme="island"] .profile-header .profile-weather {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  :root[data-theme="island"] {
+    .profile-page {
+      --content: 91%;
+    }
+    .profile-entry h2 {
+      font-size: 24px;
+    }
+    .profile-entry .island-entry-art {
+      width: 36%;
+    }
+    .profile-info {
+      gap: 10px;
+    }
+    .profile-header nav a {
+      padding: 0 10px;
+    }
+    .profile-footer small span {
+      display: block;
+    }
+    .profile-footer small span::before {
+      display: none;
+    }
+    .quick-label {
+      font-size: 13px;
+      right: 10%;
+    }
+  }
+}
+@media (max-width: 900px) {
+  :root[data-theme="island"] {
+    .profile-header .profile-weather {
+      display: none;
+    }
+    .quick-music .island-sticker {
+      width: auto;
+      height: 80%;
+      max-height: none;
+    }
+    .island-shortcut .island-sticker {
+      max-height: 54%;
+    }
+    .quick-music .quick-label {
+      bottom: 12%;
+    }
+    .profile-description {
+      font-size: 12px;
+    }
+    .sticker-field .sticker-fun {
+      display: none;
+    }
+  }
+}
+@media (max-height: 800px) and (min-width: 721px) {
+  :root[data-theme="island"] {
+    .profile-stage {
+      min-height: 334px;
+      padding-block: 82px 28px;
+    }
+    .profile-entry {
+      padding-block: 16px;
+    }
+    .profile-entry h2 {
+      font-size: 26px;
+    }
+    .profile-intro h1 {
+      font-size: min(8.5vw, 12vh);
+    }
+    .profile-footer {
+      min-height: 84px;
+    }
+  }
+}
+@media (max-width: 720px) {
+  :root[data-theme="island"] {
+    .profile-stage {
+      min-height: 335px;
+      padding-block: 100px 30px;
+    }
+    .profile-page .profile-quote {
+      font-size: 14px;
+      width: 72vw;
+    }
+    .profile-intro h1 {
+      font-size: 13.5vw;
+      margin-block: 14px 24px;
+    }
+    .profile-entry {
+      padding: 15px 6%;
+    }
+    .profile-entry h2 {
+      font-size: 22px;
+    }
+    .profile-entry .island-entry-art {
+      width: 37%;
+    }
+    .profile-entry .island-sticker {
+      width: 78%;
+    }
+    .profile-footer {
+      padding-top: 18px;
+    }
+    .profile-footer small span {
+      display: inline;
+    }
+    .profile-footer small span::before {
+      content: " · ";
+      display: inline;
+    }
+    .profile-effects {
+      gap: 14px;
+    }
+    .profile-effects .profile-jump {
+      font-size: 13px;
+    }
+    .profile-effects button[class*="animal-btn-"] {
+      font-size: 13px;
+      padding-inline: 12px;
+      min-width: 0;
+    }
+    .sticker-field .sticker-melon {
+      --size: 25%;
+      left: -4%;
+      top: 25%;
+    }
+    .sticker-field .sticker-fish {
+      right: -6%;
+      top: 65%;
+      --size: 27%;
+    }
+    .sticker-field .sticker-star {
+      left: 0%;
+      top: 74%;
+      --size: 14%;
+    }
+    .sticker-field .sticker-heart {
+      right: 5%;
+      top: 22%;
+      --size: 14%;
+    }
+    .profile-header .profile-logo span {
+      display: inline;
+    }
+    .profile-header .profile-clock {
+      display: flex;
+    }
+    .profile-info {
+      gap: 12px;
+    }
+  }
+}
+@media (max-width: 660px) {
+  :root[data-theme="island"] {
+    .profile-header .theme-switch {
+      padding: 0;
+    }
+    .app-shell .profile-header :is(.profile-clock, .profile-logo span) {
+      display: none;
+    }
+    .app-shell .profile-header nav {
+      gap: 0;
+    }
+    .app-shell .profile-header nav a {
+      padding: 0 8px;
+      height: 32px;
+      font-size: 13px;
+    }
+    .island-banner :is(.sticker-arena, .sticker-music) {
+      --size: 23%;
+      top: 2%;
+      height: 47%;
+      right: 5%;
+    }
+    .island-banner :is(.sticker-heart, .sticker-augments, .sticker-star) {
+      display: none;
+    }
+    .banner-search {
+      gap: 6px;
+    }
+    .banner-search button[type="submit"] {
+      font-size: 14px;
+      min-width: 62px;
+      padding-inline: 12px;
+    }
+    .banner-search input {
+      font-size: 13px;
+    }
+    .search-banner h1 {
+      margin-bottom: 14px;
+    }
+    .quick-number {
+      font-size: 13px;
+    }
+  }
+}
+@media (max-width: 380px) {
+  :root[data-theme="island"] {
+    .app-shell .profile-header nav a {
+      padding: 0 5px;
+    }
+    .profile-entry h2 {
+      font-size: 20px;
+    }
+    .profile-description {
+      font-size: 11px;
+    }
+    .profile-effects {
+      gap: 8px;
+    }
+    .island-motion {
+      gap: 6px;
+    }
+    .profile-header {
+      gap: 6px;
+    }
+  }
+}
+@media (max-width: 480px) {
+  :root[data-theme="island"] .is-arena .island-banner .sticker-arena {
+    width: 19%;
+    height: 28%;
+    top: 3%;
+    right: 3%;
+  }
+  :root[data-theme="island"] .is-arena .search-banner h1 {
+    zoom: 0.77;
+  }
+  :root[data-theme="island"] .is-arena .banner-search input {
+    font-size: 12px;
+  }
+}

@@ -45,6 +45,7 @@ export default function HomePage() {
 
       try {
         const data = await fetchPlayer(gameName, tagLine, controller.signal);
+        if (controller.signal.aborted) return;
         lastPlayer = { gameName: data.gameName, tagLine: data.tagLine, data };
         setPlayer(data);
         setStatus("ready");
@@ -77,10 +78,11 @@ export default function HomePage() {
     if (cached && cached.gameName === target.gameName && cached.tagLine === target.tagLine) {
       setPlayer(cached.data);
       setStatus("ready");
-      return;
+    } else {
+      void runSearch(target.gameName, target.tagLine);
     }
-    void runSearch(target.gameName, target.tagLine);
-    // 只在挂载时执行一次
+    // 返回主页后，未结束的查询不能再通过 setSearchParams 跳回查分页。
+    return () => abortRef.current?.abort();
   }, []);
 
   const handleSubmit = () => {

@@ -143,6 +143,44 @@ function StillGlyph(props: IconProps) {
 }
 
 const THEME_GLYPHS: Record<StageThemeKey, (props: IconProps) => ReactNode> = {
+  partita: () => (
+    <Icon>
+      <path d="M3 18h5v-5h5V8h7" />
+    </Icon>
+  ),
+  cadenza: ClassicGlyph,
+  fume: TiltGlyph,
+  claddagh: () => (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+    </Icon>
+  ),
+  monet: () => (
+    <Icon>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <circle cx="15" cy="12" r="4" />
+      <path d="M6 9h3m-3 4h2" />
+    </Icon>
+  ),
+  pendolo: () => (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 6v6l4 2" />
+    </Icon>
+  ),
+  cappella: () => (
+    <Icon>
+      <path d="M3 4h18v13H9l-6 4Z M8 9h8m-8 4h4" />
+    </Icon>
+  ),
+  diorama: () => (
+    <Icon>
+      <path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10v10m-9-15 9 5 9-5" />
+    </Icon>
+  ),
+  miro: NebbiaGlyph,
+  metaphor: TemperaGlyph,
   tune: TuneGlyph,
   sonnet: SonnetGlyph,
   tempera: TemperaGlyph,

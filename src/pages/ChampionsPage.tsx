@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Button, Card, NoData, Skeleton, Title } from "animal-island-ui";
+import { Button, Card, NoData, Skeleton } from "animal-island-ui";
 import { fetchChampionRoster, fetchRanking } from "../api/client";
 import type {
   ChampionRanking,
@@ -43,9 +43,6 @@ interface RoleFilterButtonProps {
 /** 全部职业 / 单个职业图标筛选按钮，左侧矩阵与右侧筛选共用 */
 function RoleFilterButton({ role, active, onSelect }: RoleFilterButtonProps) {
   const label = role ? role.name : "全部职业";
-  const iconStyle = role
-    ? ({ "--role-icon": `url("${role.icon}")` } as CSSProperties)
-    : undefined;
   return (
     <button
       type="button"
@@ -55,7 +52,7 @@ function RoleFilterButton({ role, active, onSelect }: RoleFilterButtonProps) {
       title={label}
       onClick={onSelect}
     >
-      {role ? <span className="champ-role-icon" style={iconStyle} aria-hidden="true" /> : <AllRolesIcon />}
+      {role ? role.name : <AllRolesIcon />}
     </button>
   );
 }
@@ -169,11 +166,7 @@ export default function ChampionsPage() {
     <div className="champions-page">
       <div className="page-head">
         <div>
-          <h1 className="page-title">
-            <Title size="large" color="app-teal">
-              英雄排行
-            </Title>
-          </h1>
+          <h1 className="page-title">英雄排行</h1>
           <p className="page-sub">
             汇总各个职业及不同梯队的英雄胜率，轻松对比和挑选当前版本的高胜率英雄选择。
           </p>
@@ -227,7 +220,11 @@ export default function ChampionsPage() {
         <div className="champ-layout">
           <aside className="champ-roster" aria-label="英雄头像矩阵">
             <div className="champ-role-bar" role="group" aria-label="按分路筛选左侧英雄">
-              <RoleFilterButton role={null} active={role === "ALL"} onSelect={() => selectRole("ALL")} />
+              <RoleFilterButton
+                role={null}
+                active={role === "ALL"}
+                onSelect={() => selectRole("ALL")}
+              />
               {roles.map((item) => (
                 <RoleFilterButton
                   key={item.key}
@@ -240,6 +237,7 @@ export default function ChampionsPage() {
             <div className="champ-roster-grid">
               {rosterFiltered.map((item) => (
                 <Link
+                  viewTransition
                   key={item.id}
                   to={`/champion/${item.id}`}
                   className="champ-tile"
@@ -299,7 +297,11 @@ export default function ChampionsPage() {
                 <div className="champ-filter-group" role="group" aria-label="按职业筛选">
                   <span className="champ-field-label">职业</span>
                   <div className="champ-chip-row">
-                    <RoleFilterButton role={null} active={role === "ALL"} onSelect={() => selectRole("ALL")} />
+                    <RoleFilterButton
+                      role={null}
+                      active={role === "ALL"}
+                      onSelect={() => selectRole("ALL")}
+                    />
                     {roles.map((item) => (
                       <RoleFilterButton
                         key={item.key}
@@ -332,7 +334,12 @@ export default function ChampionsPage() {
               {visible.length ? (
                 <div className="champ-list">
                   {visible.map((entry) => (
-                    <Link key={entry.id} to={`/champion/${entry.id}`} className="champ-row">
+                    <Link
+                      viewTransition
+                      key={entry.id}
+                      to={`/champion/${entry.id}`}
+                      className="champ-row"
+                    >
                       <span className="champ-row-rank">#{entry.rank}</span>
                       <span className="champ-row-hero">
                         <img

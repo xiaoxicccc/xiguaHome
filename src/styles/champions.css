@@ -1,4 +1,4 @@
-/* 英雄排行：双栏布局（左侧头像矩阵 + 右侧筛选榜单），沿用西瓜的家奶油底动物岛风格 */
+/* 英雄排行：双栏布局（左侧头像矩阵 + 右侧筛选榜单） */
 .champions-page {
   display: flex;
   flex-direction: column;
@@ -22,7 +22,7 @@
   gap: 10px;
   max-height: calc(100vh - 112px);
   padding: 12px;
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: var(--hd-radius-lg);
   background: var(--hd-panel);
   box-shadow: var(--hd-shadow);
@@ -35,19 +35,21 @@
   justify-content: space-between;
   gap: 4px;
   padding: 7px 8px;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 16px;
-  background: #f8f5ea;
+  background: var(--hd-inset);
 }
 
 .champ-role-btn {
-  flex-shrink: 0;
+  flex-shrink: 1;
   display: inline-grid;
   place-items: center;
-  width: 34px;
+  width: 36px;
   height: 32px;
+  font-size: 12px;
+  font-weight: 700;
   padding: 0;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 999px;
   background: var(--hd-panel);
   color: var(--hd-text);
@@ -60,30 +62,15 @@
 }
 
 .champ-role-btn:hover {
-  border-color: #c4b89e;
-  background: #f6f1e4;
+  border-color: var(--hd-line-strong);
+  background: var(--hd-hover);
 }
 
 .champ-role-btn.is-active {
   border-color: var(--hd-teal);
   background: var(--hd-teal);
-  color: #fff;
-  box-shadow: 0 2px 0 var(--hd-teal-deep);
-}
-
-.champ-role-icon {
-  display: block;
-  width: 18px;
-  height: 18px;
-  background: currentColor;
-  -webkit-mask-image: var(--role-icon);
-  mask-image: var(--role-icon);
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+  color: #060e22;
+  box-shadow: 0 0 16px var(--hd-teal-soft);
 }
 
 .champ-all-icon {
@@ -109,7 +96,7 @@
   padding: 2px 4px 2px 2px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #d9d0be transparent;
+  scrollbar-color: var(--hd-line-strong) transparent;
 }
 
 .champ-roster-grid::-webkit-scrollbar {
@@ -118,7 +105,7 @@
 
 .champ-roster-grid::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #dcd4c3;
+  background: var(--hd-line-strong);
 }
 
 .champ-tile {
@@ -140,9 +127,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border: 2px solid var(--hd-line);
+  border: 1px solid var(--hd-line);
   border-radius: 10px;
-  background: #eee9dc;
+  background: var(--hd-inset);
   object-fit: cover;
   transition:
     border-color 0.16s ease,
@@ -171,7 +158,7 @@
 .champ-tile:hover img,
 .champ-tile:focus-visible img {
   border-color: var(--hd-teal);
-  box-shadow: 0 2px 0 var(--hd-teal-deep);
+  box-shadow: 0 0 16px var(--hd-teal-soft);
 }
 
 .champ-roster-empty {
@@ -193,7 +180,7 @@
 
 .champ-filters {
   padding: 18px 20px 20px;
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: var(--hd-radius-lg);
   background: var(--hd-panel);
   box-shadow: var(--hd-shadow);
@@ -220,10 +207,10 @@
   padding: 0 16px;
   border: 0;
   border-radius: 14px;
-  background: #f8f5ea;
+  background: var(--hd-inset);
   box-shadow:
     inset 0 0 0 2px var(--hd-line),
-    0 3px 0 #d4c9b4;
+    0 3px 10px #04061333;
   color: var(--hd-text);
   font-size: 13px;
   outline: none;
@@ -244,7 +231,7 @@
   flex-shrink: 0;
   height: 44px;
   padding: 0 18px;
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: 14px;
   background: var(--hd-panel);
   box-shadow: var(--hd-shadow-sm);
@@ -258,8 +245,8 @@
 }
 
 .champ-reset:hover {
-  border-color: #c4b89e;
-  background: #f6f1e4;
+  border-color: var(--hd-line-strong);
+  background: var(--hd-hover);
 }
 
 .champ-filter-groups {
@@ -287,7 +274,7 @@
 
 .champ-rank-card {
   overflow: hidden;
-  border: 2px solid var(--hd-line-strong);
+  border: 1px solid var(--hd-line-strong);
   border-radius: var(--hd-radius-lg);
   background: var(--hd-panel);
   box-shadow: var(--hd-shadow);
@@ -303,8 +290,8 @@
 
 .champ-list-head {
   padding: 10px 22px;
-  border-bottom: 2px solid var(--hd-line);
-  background: #fffbee;
+  border-bottom: 1px solid var(--hd-line);
+  background: var(--hd-hover);
   color: var(--hd-muted);
   font-size: 11px;
   font-weight: 800;
@@ -342,7 +329,7 @@
 }
 
 .champ-row:hover {
-  background: #f0f8f5;
+  background: var(--hd-hover);
 }
 
 .champ-row-rank {
@@ -364,7 +351,7 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #eee9dc;
+  background: var(--hd-inset);
   object-fit: cover;
 }
 

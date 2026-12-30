@@ -1,5 +1,6 @@
+import SearchBanner from "../components/common/SearchBanner";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Button, Card, Input, NoData, Skeleton, Title } from "animal-island-ui";
+import { Button, Card, NoData, Skeleton } from "animal-island-ui";
 import { searchMusic } from "../api/client";
 import type { MusicSourceMeta, MusicTrack } from "../api/types";
 import { useReveal } from "../animations/gsap";
@@ -135,7 +136,9 @@ export default function MusicPage() {
         });
         setSources(next);
         setSourceOrder(payload.results.map((result) => result.key));
-        setActiveSource(payload.results[0]?.key ?? "qq");
+        // 部分音源超时或没有命中时，先展示能浏览的列表。
+        const firstMatch = payload.results.find((result) => !result.error && result.tracks.length);
+        setActiveSource(firstMatch?.key ?? payload.results[0]?.key ?? "qq");
         setInitialMs(payload.ms);
       })
       .catch((err: unknown) => {
@@ -159,11 +162,6 @@ export default function MusicPage() {
     setQuery(keyword);
     if (keyword === searched) setReloadKey((key) => key + 1);
     else setSearched(keyword);
-  };
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    runSearch(query);
   };
 
   const handlePlay = (track: MusicTrack, source: MusicSourceMeta, nextQueue?: MusicTrack[]) => {
@@ -195,6 +193,9 @@ export default function MusicPage() {
     setLibrarySelection(id);
     setHint("");
     if (searched || loading || error) {
+      searchTokenRef.current += 1;
+      setSourceOrder([]);
+      setSources({});
       setQuery("");
       setSearched("");
       setLoading(false);
@@ -279,7 +280,28 @@ export default function MusicPage() {
   };
 
   return (
-    <div className="music-page" ref={scopeRef}>
+    <div className="music-page" data-searching={Boolean(searched)} ref={scopeRef}>
+      <SearchBanner
+        music
+        value={query}
+        onChange={(text) => {
+          setQuery(text);
+          if (hint) setHint("");
+        }}
+        onSubmit={() => runSearch(query)}
+        loading={loading}
+        hint={hint}
+      >
+        {" "}
+        <div className="music-quick">
+          <span>快捷搜索</span>
+          {SUGGESTIONS.map((item) => (
+            <FilterChip key={item} active={searched === item} onClick={() => runSearch(item)}>
+              {item}
+            </FilterChip>
+          ))}
+        </div>
+      </SearchBanner>
       <div className="music-workspace">
         <aside className="music-sidebar" aria-label="我的歌单">
           <div className="music-sidebar-block">
@@ -303,7 +325,7 @@ export default function MusicPage() {
                 className="music-sidebar-new"
                 onClick={() => setSidebarCreating((value) => !value)}
               >
-                + 新建
+                {sidebarCreating ? "取消" : "+ 新建"}
               </button>
             </div>
             {sidebarCreating ? (
@@ -342,249 +364,203 @@ export default function MusicPage() {
         </aside>
 
         <div className="music-main">
-      <div className="page-head" data-reveal>
-        <div>
-          <h1 className="page-title">
-            <Title size="large" color="app-teal">
-              音乐坞
-            </Title>
-          </h1>
-          <p className="page-sub">聚合多个公开音乐源，在线搜索、试听并匹配同步歌词。</p>
-        </div>
-        <span className="page-badge">在线试听 · 不提供下载</span>
-      </div>
-
-      <Card className="music-search-card" data-reveal>
-        <form className="music-search-form" onSubmit={handleSubmit}>
-          <Input
-            className="music-search-input"
-            size="large"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              if (hint) setHint("");
-            }}
-            onClear={() => setQuery("")}
-            allowClear
-            placeholder="搜索歌曲、歌手或专辑，例如 晴天 周杰伦"
-            aria-label="搜索歌曲"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <Button type="primary" size="large" htmlType="submit" loading={loading}>
-            搜索
-          </Button>
-        </form>
-
-        {hint ? (
-          <p className="search-hint" role="alert">
-            {hint}
-          </p>
-        ) : null}
-
-        <div className="music-quick">
-          <span>快捷搜索</span>
-          {SUGGESTIONS.map((item) => (
-            <FilterChip key={item} active={searched === item} onClick={() => runSearch(item)}>
-              {item}
-            </FilterChip>
-          ))}
-        </div>
-      </Card>
-
-      {!loading && !error && sourceOrder.length ? (
-        <>
-          <div className="music-summary" data-reveal>
-            <span>
-              「{searched}」搜索结果 <strong>{sourceOrder.length}</strong> 个音源
-            </span>
-            <span>
-              每页 {PAGE_SIZE} 首 · 耗时 {(initialMs / 1000).toFixed(1)} 秒
-            </span>
-          </div>
-
-          <div className="music-source-tabs" role="tablist" aria-label="音源切换" data-reveal>
-            {sourceOrder.map((key) => {
-              const view = sources[key];
-              if (!view) return null;
-              return (
-                <FilterChip
-                  key={key}
-                  active={key === activeSource}
-                  onClick={() => setActiveSource(key)}
-                >
-                  <span
-                    className="music-tab-dot"
-                    style={{ background: view.meta.accent }}
-                    aria-hidden="true"
-                  />
-                  {view.meta.name}
-                </FilterChip>
-              );
-            })}
-          </div>
-        </>
-      ) : null}
-
-      <div className="music-layout">
-        <div className="music-results" ref={resultsRef}>
-          {loading ? (
-            <Card className="music-placeholder-card">
-              <p className="music-loading-tip">正在同时搜索多个音源…</p>
-              <div className="music-skeleton-list">
-                {SKELETON_ROWS.map((item) => (
-                  <Skeleton key={item} variant="rect" heightValue={64} />
-                ))}
-              </div>
-            </Card>
-          ) : null}
-
-          {!loading && error ? (
-            <NoData
-              variant="default"
-              title="搜索失败"
-              description={error}
-              bordered
-              extra={<Button onClick={() => setReloadKey((key) => key + 1)}>重新搜索</Button>}
-            />
-          ) : null}
-
           {!loading && !error && sourceOrder.length ? (
             <>
-              {activeView?.loading ? (
+              <div className="music-summary" data-reveal>
+                <span>
+                  「{searched}」搜索结果 <strong>{sourceOrder.length}</strong> 个音源
+                </span>
+                <span>
+                  每页 {PAGE_SIZE} 首 · 耗时 {(initialMs / 1000).toFixed(1)} 秒
+                </span>
+              </div>
+
+              <div className="music-source-tabs" role="tablist" aria-label="音源切换" data-reveal>
+                {sourceOrder.map((key) => {
+                  const view = sources[key];
+                  if (!view) return null;
+                  return (
+                    <FilterChip
+                      key={key}
+                      active={key === activeSource}
+                      onClick={() => setActiveSource(key)}
+                    >
+                      <span
+                        className="music-tab-dot"
+                        style={{ background: view.meta.accent }}
+                        aria-hidden="true"
+                      />
+                      {view.meta.name}
+                    </FilterChip>
+                  );
+                })}
+              </div>
+            </>
+          ) : null}
+
+          <div className="music-layout">
+            <div className="music-results" ref={resultsRef}>
+              {loading ? (
                 <Card className="music-placeholder-card">
-                  <p className="music-loading-tip">
-                    正在加载 {activeView.meta.name} 第 {activeView.page} 页…
-                  </p>
+                  <p className="music-loading-tip">正在同时搜索多个音源…</p>
                   <div className="music-skeleton-list">
                     {SKELETON_ROWS.map((item) => (
                       <Skeleton key={item} variant="rect" heightValue={64} />
                     ))}
                   </div>
                 </Card>
-              ) : activeView ? (
-                <>
-                  <section
-                    className="music-group"
-                    style={{ "--source-accent": activeView.meta.accent } as CSSProperties}
-                  >
-                    <header className="music-group-head">
-                      <span className="music-source-dot" aria-hidden="true" />
-                      <h2>{activeView.meta.name}</h2>
-                      <span className="music-group-meta">
-                        第 {activeView.page} 页 · 本页 {activeView.tracks.length} 首 ·{" "}
-                        {activeView.ms} ms
-                      </span>
-                    </header>
+              ) : null}
 
-                    {activeView.error ? (
-                      <p className="music-source-error" role="status">
-                        该音源暂时不可用：{activeView.error}
-                      </p>
-                    ) : activeView.tracks.length ? (
-                      <div className="music-track-list">
-                        {activeView.tracks.map((track, index) => (
-                          <MusicTrackRow
-                            key={track.uid}
-                            index={index}
-                            track={track}
-                            active={current?.track.uid === track.uid}
-                            playing={isPlaying && current?.track.uid === track.uid}
-                            favorite={favoriteUids.has(track.uid)}
-                            inPlaylist={playlistUids.has(track.uid)}
-                            onPlay={(item) => handlePlay(item, activeView.meta, activeView.tracks)}
-                            onToggleFavorite={library.toggleFavorite}
-                            onTogglePlaylist={library.toggleMainPlaylist}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="music-source-empty">该音源这一页没有更多歌曲</p>
-                    )}
-
-                    <p className="music-group-note">{activeView.meta.note}</p>
-
-                    {activeView.page > 1 || activeView.hasMore ? (
-                      <nav className="music-pagination" aria-label="搜索结果分页" data-reveal>
-                        <button
-                          type="button"
-                          className="music-pagination-btn"
-                          onClick={() => changePage(activeView.page - 1)}
-                          disabled={activeView.page <= 1}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path
-                              d="m14.5 6-6 6 6 6"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          上一页
-                        </button>
-                        <span className="music-pagination-current" aria-current="page">
-                          第 <strong>{activeView.page}</strong> 页
-                        </span>
-                        <button
-                          type="button"
-                          className="music-pagination-btn"
-                          onClick={() => changePage(activeView.page + 1)}
-                          disabled={!activeView.hasMore}
-                        >
-                          下一页
-                          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path
-                              d="m9.5 6 6 6-6 6"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </button>
-                      </nav>
-                    ) : null}
-                  </section>
-                </>
-              ) : (
+              {!loading && error ? (
                 <NoData
                   variant="default"
-                  title="没有找到相关歌曲"
-                  description="换个关键词，或切换其他音源再试试"
+                  title="搜索失败"
+                  description={error}
                   bordered
+                  extra={<Button onClick={() => setReloadKey((key) => key + 1)}>重新搜索</Button>}
                 />
-              )}
-            </>
-          ) : null}
+              ) : null}
 
-          {!loading && !error && !searched ? (
-            <MusicLibraryHome
+              {!loading && !error && sourceOrder.length ? (
+                <>
+                  {activeView?.loading ? (
+                    <Card className="music-placeholder-card">
+                      <p className="music-loading-tip">
+                        正在加载 {activeView.meta.name} 第 {activeView.page} 页…
+                      </p>
+                      <div className="music-skeleton-list">
+                        {SKELETON_ROWS.map((item) => (
+                          <Skeleton key={item} variant="rect" heightValue={64} />
+                        ))}
+                      </div>
+                    </Card>
+                  ) : activeView ? (
+                    <>
+                      <section
+                        className="music-group"
+                        key={activeSource}
+                        style={{ "--source-accent": activeView.meta.accent } as CSSProperties}
+                      >
+                        <header className="music-group-head">
+                          <span className="music-source-dot" aria-hidden="true" />
+                          <h2>{activeView.meta.name}</h2>
+                          <span className="music-group-meta">
+                            第 {activeView.page} 页 · 本页 {activeView.tracks.length} 首 ·{" "}
+                            {activeView.ms} ms
+                          </span>
+                        </header>
+
+                        {activeView.error ? (
+                          <p className="music-source-error" role="status">
+                            该音源暂时不可用：{activeView.error}
+                          </p>
+                        ) : activeView.tracks.length ? (
+                          <div className="music-track-list">
+                            {activeView.tracks.map((track, index) => (
+                              <MusicTrackRow
+                                key={track.uid}
+                                index={index}
+                                track={track}
+                                active={current?.track.uid === track.uid}
+                                playing={isPlaying && current?.track.uid === track.uid}
+                                favorite={favoriteUids.has(track.uid)}
+                                inPlaylist={playlistUids.has(track.uid)}
+                                onPlay={(item) =>
+                                  handlePlay(item, activeView.meta, activeView.tracks)
+                                }
+                                onToggleFavorite={library.toggleFavorite}
+                                onTogglePlaylist={library.toggleMainPlaylist}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="music-source-empty">该音源这一页没有更多歌曲</p>
+                        )}
+
+                        <p className="music-group-note">{activeView.meta.note}</p>
+
+                        {activeView.page > 1 || activeView.hasMore ? (
+                          <nav className="music-pagination" aria-label="搜索结果分页" data-reveal>
+                            <button
+                              type="button"
+                              className="music-pagination-btn"
+                              onClick={() => changePage(activeView.page - 1)}
+                              disabled={activeView.page <= 1}
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path
+                                  d="m14.5 6-6 6 6 6"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              上一页
+                            </button>
+                            <span className="music-pagination-current" aria-current="page">
+                              第 <strong>{activeView.page}</strong> 页
+                            </span>
+                            <button
+                              type="button"
+                              className="music-pagination-btn"
+                              onClick={() => changePage(activeView.page + 1)}
+                              disabled={!activeView.hasMore}
+                            >
+                              下一页
+                              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path
+                                  d="m9.5 6 6 6-6 6"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+                          </nav>
+                        ) : null}
+                      </section>
+                    </>
+                  ) : (
+                    <NoData
+                      variant="default"
+                      title="没有找到相关歌曲"
+                      description="换个关键词，或切换其他音源再试试"
+                      bordered
+                    />
+                  )}
+                </>
+              ) : null}
+
+              {!loading && !error && !searched ? (
+                <MusicLibraryHome
+                  key={librarySelection}
+                  library={library}
+                  selectedId={librarySelection}
+                  currentUid={current?.track.uid}
+                  isPlaying={isPlaying}
+                  onPlayTrack={(track, nextQueue) =>
+                    handlePlay(track, resolveMusicSourceMeta(track.source, sources), nextQueue)
+                  }
+                />
+              ) : null}
+            </div>
+
+            <MusicPlayer
+              track={current?.track ?? null}
+              source={current?.source}
+              onPlayingChange={setIsPlaying}
               library={library}
-              selectedId={librarySelection}
-              currentUid={current?.track.uid}
-              isPlaying={isPlaying}
-              onPlayTrack={(track, nextQueue) =>
-                handlePlay(track, resolveMusicSourceMeta(track.source, sources), nextQueue)
-              }
+              onSelectTrack={handlePlaySaved}
+              queue={queue}
+              onQueueTrack={handleQueueTrack}
+              playlistOpen={playlistOpen}
+              onTogglePlaylist={() => setPlaylistOpen((open) => !open)}
             />
-          ) : null}
-        </div>
-
-        <MusicPlayer
-          track={current?.track ?? null}
-          source={current?.source}
-          onPlayingChange={setIsPlaying}
-          library={library}
-          onSelectTrack={handlePlaySaved}
-          queue={queue}
-          onQueueTrack={handleQueueTrack}
-          playlistOpen={playlistOpen}
-          onTogglePlaylist={() => setPlaylistOpen((open) => !open)}
-        />
-      </div>
+          </div>
         </div>
       </div>
 

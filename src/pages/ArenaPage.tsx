@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Tabs, type TabItem } from "animal-island-ui";
 import AugmentRarityPage from "./AugmentRarityPage";
@@ -20,6 +21,15 @@ export default function ArenaPage() {
   const tabParam = searchParams.get("tab");
   const activeKey: ArenaTab = isArenaTab(tabParam) ? tabParam : "search";
 
+  const root = useRef<HTMLDivElement>(null);
+  // 从首页快捷入口直接进入靠后的榜单时，窄屏导航也要露出当前项。
+  useLayoutEffect(() => {
+    const tab = root.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    const list = tab?.parentElement;
+    if (!tab || !list || list.scrollWidth <= list.clientWidth) return;
+    list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [activeKey]);
+
   const handleChange = (key: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("tab", key);
@@ -37,7 +47,7 @@ export default function ArenaPage() {
   ];
 
   return (
-    <div className="arena-page">
+    <div className="arena-page" ref={root}>
       <Tabs
         className="arena-tabs"
         items={items}

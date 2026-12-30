@@ -2,6 +2,7 @@ export interface LyricLine {
   time: number;
   text: string;
   translated?: string;
+  wordMarks?: { text: string; time: number }[];
 }
 
 export interface ParsedLyrics {
@@ -50,16 +51,35 @@ function collectLyrics(source: string): CollectedLyrics {
   return { timed, plain };
 }
 
-/** 解析 LRC 歌词，并将翻译歌词按时间戳合并到对应行 */
+const WORD_TIME = /<(\d{1,3}):([0-5]?\d)(?:[.:](\d{1,3}))?>/g;
+
+// Enhanced LRC 的末尾空标签也有意义，它是前一词的结束时间。
+function parseWordMarks(raw: string, start: number) {
+  const parts = [...raw.matchAll(WORD_TIME)];
+  if (!parts.length) return { text: raw };
+  const text = raw.replace(WORD_TIME, "").trim();
+  const marks = parts.map((m, i) => ({
+    time: Number(m[1]) * 60 + Number(m[2]) + Number("0." + (m[3] || "0")),
+    text: raw.slice(m.index! + m[0].length, parts[i + 1]?.index).trim(),
+  }));
+  const prefix = raw.slice(0, parts[0].index).trim();
+  if (prefix) marks.unshift({ time: start, text: prefix });
+  if (marks[0].time < start - 0.01 || marks.some((m, i) => i > 0 && m.time <= marks[i - 1].time))
+    return { text };
+  return { text, wordMarks: marks };
+}
+
+/** 解析普通或增强型 LRC，按行时间合并翻译。 */
 export function parseLyrics(lrc: string, translated = ""): ParsedLyrics {
   const main = collectLyrics(lrc);
   const translation = collectLyrics(translated).timed;
   const synced = [...main.timed.entries()]
     .map(([key, text]) => ({
       time: key / 100,
-      text,
-      translated: translation.get(key),
+      ...parseWordMarks(text, key / 100),
+      translated: translation.get(key)?.replace(WORD_TIME, ""),
     }))
+    .filter((line) => line.text)
     .sort((a, b) => a.time - b.time);
   return synced.length ? { synced, plain: [] } : { synced: [], plain: main.plain };
 }

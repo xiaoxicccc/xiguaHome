@@ -7,3 +7,5 @@ dist/
 package.zip
 .DS_Store
 Thumbs.db
+
+/public/folia-stage/

@@ -1,0 +1,280 @@
+/* 题字保持一个可访问的标题，只有入场时显示四个笔画切片。 */
+.profile-scene {
+  clip-path: polygon(0 0,100% 0,100% 100%,80% 100%,0 100%);
+}
+
+.profile-kicker > span { overflow: hidden; white-space: pre; }
+.profile-kicker i { display: inline-block; font-style: normal; }
+.profile-intro h1 { position: relative; }
+.profile-glyphs { visibility: hidden; }
+
+.profile-glyphs i {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/profile/title.webp") center / 100% 100% no-repeat;
+}
+
+.profile-glyphs i:first-child {
+  clip-path: polygon(0 0,31% 0,29% 54%,24% 100%,0 100%);
+  transform-origin: 15% 70%;
+}
+.profile-glyphs i:nth-child(2) {
+  clip-path: polygon(31% 0,50% 0,52% 77%,46% 100%,24% 100%,29% 54%);
+  transform-origin: 38% 70%;
+}
+.profile-glyphs i:nth-child(3) {
+  clip-path: polygon(50% 0,76% 0,74% 76%,73% 100%,46% 100%,52% 77%);
+  transform-origin: 62% 70%;
+}
+.profile-glyphs i:last-child {
+  clip-path: polygon(76% 0,100% 0,100% 100%,73% 100%,74% 76%);
+  transform-origin: 88% 70%;
+}
+
+/* 原生滚动保留惯性和键盘行为。关闭动效时去掉停留段。 */
+.profile-page[data-motion="true"] .profile-reel::after {
+  content: "";
+  display: block;
+  height: 68svh;
+}
+
+.profile-camera {
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 20% 46%, #07303f, transparent 51%),
+    radial-gradient(ellipse at 83% 49%, #281044, transparent 49%);
+}
+
+[data-motion="true"] .profile-camera { position: sticky; top: 0; }
+[data-motion="true"] .profile-cover { box-shadow: 0 28px 80px #01031285, 0 0 0 3px #e1fbff52; }
+.profile-type {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  pointer-events: none;
+  user-select: none;
+  font: italic 1000 min(13vw,22vh)/0.94 var(--accent-font);
+  letter-spacing: -0.055em;
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.profile-type div:last-child {
+  color: transparent;
+  -webkit-text-stroke: 2px #f6faffc9;
+}
+
+.profile-page .profile-orbit {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  width: 82%;
+  height: 95%;
+  margin: auto;
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 4;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px #46eeb26e);
+}
+
+.profile-orbit path + path { stroke: #ff679d; }
+.profile-page .profile-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: #e4edfc;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.profile-jump svg { color: var(--mint); transform: rotate(-90deg); }
+.profile-effects .profile-jump svg { transform: rotate(90deg); }
+[data-motion="true"] .profile-effects .profile-jump svg { animation: jump-guide 1.9s ease-in-out infinite; }
+@keyframes jump-guide {
+  50% { translate: 0 4px; }
+}
+
+@media (min-width: 901px) {
+  .profile-effects .profile-jump { position: absolute; left: 50%; translate: -50% 0; }
+}
+
+@media (max-width: 899px) {
+  .profile-page[data-motion="true"] .profile-reel::after { height: 46svh; }
+  .profile-type { font-size: 19vw; }
+  .profile-page .profile-orbit { width: 110%; left: -5%; }
+  .profile-effects { gap: clamp(10px, 4vw, 20px); }
+  .profile-effects .profile-jump { font-size: inherit; }
+}
+
+/* 每个真实入口是一张牌。发牌与悬停分别驱动外层和内层，滚动中也能操作。 */
+.profile-quick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: clamp(68px, 10svh, 120px) 0 40px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 42% 43% at 24% 54%, #14336185, transparent),
+    radial-gradient(ellipse 41% 42% at 77% 54%, #3c103e90, transparent);
+}
+[data-motion="true"] .profile-quick { margin-top: -12svh; }
+
+.quick-heading { text-align: center; }
+.quick-heading .profile-kicker { justify-content: center; font-size: clamp(11px,0.85vw,16px); }
+.quick-heading .profile-kicker::after {
+  content: "";
+  width: 36px;
+  height: 2px;
+  background: var(--mint);
+  box-shadow: 0 0 10px #42ffce99;
+}
+
+.quick-heading h2 {
+  margin: 0.15em 0 0;
+  font-size: clamp(42px,4.2vw,84px);
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  outline: none;
+}
+
+.quick-deck {
+  display: flex;
+  width: min(91%,1920px,max(900px,172svh));
+  justify-content: center;
+  margin: clamp(54px,8svh,106px) 0 clamp(88px,14svh,165px);
+}
+
+.quick-slot {
+  position: relative;
+  flex: 0 0 15.7%;
+  margin-inline: -0.78%;
+  min-width: 0;
+}
+
+.quick-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.61;
+  border-radius: clamp(15px,1.4vw,28px);
+  transform: translateY(var(--drop)) rotate(var(--tilt));
+  overflow: hidden;
+  background: #10172a;
+  color: #fff;
+  box-shadow: 0 18px 38px #0009, -6px 0 24px #02041855;
+}
+
+.quick-art, .quick-card::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.quick-art {
+  background: url("../assets/profile/shortcuts.webp") no-repeat var(--part, 0%) 42% / 500% auto;
+}
+
+.quick-champions .quick-art, .quick-music .quick-art {
+  background: url("../assets/profile/duo.webp") no-repeat var(--part, 0%) 35% / 200% auto;
+}
+
+.quick-augments { --part: 25%; }
+.quick-rarity { --part: 50%; }
+.quick-fun { --part: 75%; }
+.quick-items, .quick-music { --part: 100%; }
+
+.quick-card::after {
+  content: "";
+  background: linear-gradient(#0105146e,transparent 26%,transparent 52%,#02051be0 93%);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow), transparent 35%);
+}
+
+.quick-number, .quick-label {
+  position: absolute;
+  z-index: 1;
+  left: 11%;
+  text-shadow: 0 1px 6px #04061a;
+}
+
+.quick-number {
+  top: 7%;
+  font: italic 850 clamp(15px,1.3vw,27px)/1 var(--accent-font);
+  color: var(--glow);
+}
+
+.quick-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  right: 17%;
+  bottom: 8%;
+  font-size: clamp(14px,min(1.26vw,2.6svh),25px);
+  font-weight: 700;
+}
+
+.quick-label svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--glow);
+  transform: rotate(-45deg);
+}
+
+.quick-slot:focus-within { z-index: 3; }
+.quick-slot:focus-within .quick-card { transform: none; }
+
+@media (hover: hover) {
+  [data-motion="true"] .quick-card,
+  [data-motion="true"] .quick-art {
+    transition: transform 0.45s cubic-bezier(.2,.75,.13,1),box-shadow 0.35s;
+  }
+
+  .quick-slot:hover { z-index: 2; }
+  .quick-card:hover { box-shadow: 0 0 0 2px var(--glow), 0 18px 52px #000b; }
+  [data-motion="true"] .quick-slot:hover .quick-card { transform: translateY(-10%) scale(1.08); }
+  [data-motion="true"] .quick-slot:hover .quick-art { transform: scale(1.055); }
+}
+
+@media (min-width: 900px) and (hover: hover) {
+  [data-motion="true"] .quick-slot:hover + .quick-slot .quick-card { transform: translate(10%, var(--drop)) rotate(var(--tilt)); }
+  [data-motion="true"] .quick-slot:has(+ .quick-slot:hover) .quick-card { transform: translate(-10%, var(--drop)) rotate(var(--tilt)); }
+}
+
+@media (max-width: 899px) {
+  .profile-quick { padding-block: 54px 30px; }
+  .quick-deck {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(89%, 620px);
+    gap: 16px;
+    margin: 34px 0;
+  }
+  .quick-slot { margin: 0; }
+  .quick-card { aspect-ratio: 0.87; transform: none; }
+  .quick-slot:last-child { grid-column: 1 / -1; }
+  .quick-music { aspect-ratio: auto; height: 140px; }
+  .quick-music .quick-art { background: url("../assets/profile/headphones.webp") 70% 44% / cover; }
+  .quick-music .quick-label { left: 5%; right: 6%; bottom: 16%; font-size: 19px; }
+  .quick-music .quick-number { left: 5%; top: 15%; }
+  .quick-label { right: 10%; }
+}
+
+@media (max-width: 550px) {
+  .quick-deck { grid-template-columns: repeat(2,1fr); gap: 12px; }
+  .quick-card { aspect-ratio: 0.96; }
+  .quick-music { aspect-ratio: auto; height: 106px; }
+  .quick-label { font-size: clamp(13px, 3.7vw, 17px); }
+  .quick-music .quick-label { font-size: 16px; }
+  .profile-effects button, .profile-page .profile-jump { gap: 5px; }
+}

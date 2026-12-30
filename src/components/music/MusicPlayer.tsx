@@ -5,6 +5,7 @@ import type { MusicLibraryApi } from "../../hooks/useMusicLibrary";
 import { parseLyrics, type ParsedLyrics } from "../../lib/lrc";
 import { buildStageLines } from "../../lib/lyricsStage";
 import { formatMusicTime } from "../../lib/music";
+import LyricsPreview from "../lyrics-stage/LyricsPreview";
 import LyricsStage from "../lyrics-stage/LyricsStage";
 import {
   HeartIcon,
@@ -79,6 +80,7 @@ export default function MusicPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [lyrics, setLyrics] = useState<ParsedLyrics>(EMPTY_LYRICS);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [stageOpen, setStageOpen] = useState(false);
   const [playMode, setPlayMode] = useState<PlayMode>("order");
   const [volume, setVolume] = useState(readStoredVolume);
@@ -194,7 +196,9 @@ export default function MusicPlayer({
   }, [queue, track]);
 
   const cyclePlayMode = () => {
-    setPlayMode((mode) => (mode === "order" ? "shuffle" : mode === "shuffle" ? "repeat-one" : "order"));
+    setPlayMode((mode) =>
+      mode === "order" ? "shuffle" : mode === "shuffle" ? "repeat-one" : "order",
+    );
   };
 
   // 手动上一首/下一首，以及播完自动切歌：随机模式随机挑一首，其余按队列顺序循环
@@ -232,12 +236,11 @@ export default function MusicPlayer({
     if (audio) audio.currentTime = 0;
   };
 
-  const isFavoriteTrack = Boolean(track && library?.library.favorites.some((item) => item.uid === track.uid));
-  const stageDuration = duration || track?.duration || 0;
-  const stageLines = useMemo(
-    () => buildStageLines(lyrics, stageDuration),
-    [lyrics, stageDuration],
+  const isFavoriteTrack = Boolean(
+    track && library?.library.favorites.some((item) => item.uid === track.uid),
   );
+  const stageDuration = duration || track?.duration || 0;
+  const stageLines = useMemo(() => buildStageLines(lyrics, stageDuration), [lyrics, stageDuration]);
 
   return (
     <>
@@ -273,7 +276,11 @@ export default function MusicPlayer({
       >
         {audioError || loadingAudio ? (
           <div className="music-dock-status" role={audioError ? "alert" : undefined}>
-            {audioError ? <span className="is-error">{audioError}</span> : <span>正在加载音频…</span>}
+            {audioError ? (
+              <span className="is-error">{audioError}</span>
+            ) : (
+              <span>正在加载音频…</span>
+            )}
           </div>
         ) : null}
 
@@ -283,6 +290,13 @@ export default function MusicPlayer({
               <NoteIcon />
             </span>
             <span>选一首歌开始试听</span>
+            <button
+              type="button"
+              className="stage-preview-open"
+              onClick={() => setPreviewOpen(true)}
+            >
+              预览沉浸歌词
+            </button>
           </div>
         ) : (
           <>
@@ -416,8 +430,10 @@ export default function MusicPlayer({
         )}
       </section>
 
+      {previewOpen && !track && <LyricsPreview onClose={() => setPreviewOpen(false)} />}
       {stageOpen && track ? (
         <LyricsStage
+          audio={audioRef.current}
           track={track}
           lines={stageLines}
           playing={playing}

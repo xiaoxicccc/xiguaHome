@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Card, NoData, Skeleton, Title } from "animal-island-ui";
+import { Button, Card, NoData, Skeleton } from "animal-island-ui";
 import { fetchAugmentRarity } from "../api/client";
 import type {
   AugmentRarity,
@@ -39,11 +39,7 @@ function ProbabilityBar({ rows }: { rows: AugmentRarityRow[] }) {
       {RARITY_ORDER.map((rarity) => {
         const row = rows.find((item) => item.rarity === rarity);
         return row ? (
-          <span
-            key={rarity}
-            data-rarity={rarity}
-            style={{ width: `${row.probability * 100}%` }}
-          />
+          <span key={rarity} data-rarity={rarity} style={{ width: `${row.probability * 100}%` }} />
         ) : null;
       })}
     </div>
@@ -178,11 +174,7 @@ export default function AugmentRarityPage() {
     <div className="rank-page rarity-page" ref={scopeRef}>
       <div className="page-head" data-reveal>
         <div>
-          <h1 className="page-title">
-            <Title size="large" color="app-teal">
-              海克斯概率
-            </Title>
-          </h1>
+          <h1 className="page-title">海克斯概率</h1>
           <p className="page-sub">四轮稀有度分布、阶段衔接与趣味组合统计。</p>
         </div>
         <span className="page-badge">
@@ -430,9 +422,7 @@ export default function AugmentRarityPage() {
                                 {RARITY_ORDER.map((rarity) => {
                                   const cell = row?.next.find((item) => item.rarity === rarity);
                                   return (
-                                    <td key={rarity}>
-                                      {cell ? percent(cell.probability) : "—"}
-                                    </td>
+                                    <td key={rarity}>{cell ? percent(cell.probability) : "—"}</td>
                                   );
                                 })}
                               </tr>

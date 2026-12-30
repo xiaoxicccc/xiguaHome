@@ -92,20 +92,22 @@ node server.mjs
 - **播放列表面板**：`src/components/music/MusicPlaylistDock.tsx`，展示我的最爱与播放列表，支持新建歌单、收藏、勾选歌曲添加到不同歌单、移除歌单歌曲。
 - **曲库数据**：`src/hooks/useMusicLibrary.ts`，收藏与歌单状态统一管理并持久化到 `localStorage`（键 `haidou_music_library_v1`）。
 - **多音源聚合**：`server.mjs` 的 `/api/music/search`、`/api/music/stream`、`/api/music/lyrics`，支持 QQ 音乐、网易云音乐、酷我音乐三个公开来源，播放时自动匹配可用音源与歌词；仅提供在线试听，不提供下载。
-- **沉浸歌词舞台**：`src/components/lyrics-stage/LyricsStage.tsx`，全屏歌词可视化舞台，含底部灵动岛控制、风格切换器与舞台内播放列表面板；主题包括手写 Canvas 主题与移植自 Folia 的花火（hanabi）、绘光（lumiere）、雾笺（nebbia）等 Pixi 渲染主题，其中 Folia 移植代码位于 `src/folia/`（遵循原仓库 AGPL-3.0 许可）。
+- **沉浸歌词舞台** 由 `src/components/lyrics-stage/LyricsStage.tsx` 管理播放进度、风格选择和播放列表。右上角可切换 20 种风格。普通 LRC 按句估算逐词时间，增强型 LRC 优先使用行内时间标签。没有选歌时可从底栏进入静音预览，也可以直接打开 [预览页](http://127.0.0.1:5173/#/music/preview)。预览使用原创文字和本地时钟，不加载音频。
+- 20 种风格、背景和切换动效通过 Folia 原版 `VisualizerRenderer` 加载。运行 `npm run dev` 和 `npm run build` 会自动构建独立的渲染页面。来源与接入细节见 [Folia 说明](vendor/folia/README.md)。使用 Node 24 执行 `node --test tests/lyrics-stage.test.mjs` 可校验上游文件、入口列表和时间轴。
 
 ### 3. 主页 / 个人中心（`/`）
 
-- `src/pages/ProfilePage.tsx`：主页展示天气、快捷入口与最近查询的玩家；`/api/weather`、`/api/hitokoto` 提供天气与一言数据。
-- 最近查询玩家缓存于 `src/hooks/useRecentPlayers.ts`。
+- 默认使用 [Animal Island UI 主题](http://127.0.0.1:5173/?theme=island#/)，右上角可切换到 [夜景主题](http://127.0.0.1:5173/?theme=night#/)。主题参数位于路由散列之前。
+- 首页滚轮控制缩放、轨迹和快捷入口展开。动态效果开关使用 `sessionStorage` 保存，首次打开时跟随系统的减少动态效果设置。
+- `/api/weather`、`/api/hitokoto` 提供天气与一言数据，最近查询记录在大乱斗的查分页面查看。
 
 ### 4. 公共层
 
-- **应用外壳**：`src/components/AppShell.tsx`，负责页面背景、站点布局与左上角固定返回按钮。
+- **应用外壳**：`src/components/AppShell.tsx`，负责页面背景、站点布局与共享导航。
 - **接口封装**：`src/api/`（`client.ts`、`types.ts`），统一请求与类型定义。
 - **业务工具**：`src/lib/`（歌词解析、音乐源元信息、舞台主题配置、格式化、常量等）。
 - **样式体系**：`src/styles/`，`theme.css` 为全局主题变量与通用组件样式，其余按 `music`、`music-playlist`、`lyrics-stage`、`volume-popover`、`arena` 等功能拆分。
-- **开源可视化工具**：`src/folia/`，从 Folia 项目抽取的 Pixi 渲染基础设施、字体栈、歌词分段与着色工具。
+- **歌词渲染器** 使用 `vendor/folia/upstream/` 的原版代码，由 `vendor/folia/bridge.tsx` 接收播放器数据，样式与主站隔离。
 
 ## 前端本地缓存说明
 
@@ -113,6 +115,7 @@ node server.mjs
 | --- | --- |
 | `haidou_music_library_v1` | 音乐库：我的最爱与全部播放列表 |
 | `haidou_music_volume` | 播放器音量 |
+| `xigua:lyrics-style` | 歌曲播放时选定的歌词风格，静音预览单独切换 |
 | `haidou_music_last_track` | 上一次播放的歌曲（下次进入恢复为暂停状态） |
 | `haidou:profile:weather:v4` | 主页天气缓存 |
 | 常量文件中的最近查询记录键 | 最近查询的玩家列表 |
@@ -122,16 +125,16 @@ node server.mjs
 ```text
 .
 ├── public/                    # 静态资源与海斗本地数据
+├── vendor/folia/             # Folia 原始渲染代码与播放器接口
 ├── src/
 │   ├── animations/            # GSAP 动效配置
 │   ├── api/                   # 后端接口封装与类型
 │   ├── components/
 │   │   ├── champion/          # 英雄详情与各面板
 │   │   ├── home/              # 查分首页组件
-│   │   ├── lyrics-stage/      # 沉浸歌词舞台与各可视化主题
+│   │   ├── lyrics-stage/      # 沉浸歌词舞台与播放器控制
 │   │   ├── music/             # 音乐页与播放器组件
 │   │   └── ...
-│   ├── folia/                 # Folia 可视化基础设施移植
 │   ├── hooks/                 # 曲库、最近查询等 hooks
 │   ├── lib/                   # 工具函数与配置
 │   ├── pages/                 # 路由页面
@@ -152,5 +155,5 @@ node server.mjs
 
 ## 第三方声明
 
-- 沉浸歌词舞台中花火 / 绘光等渲染器部分代码抽取自 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)（AGPL-3.0），相应文件保留在 `src/folia/` 与 `src/components/lyrics-stage/` 中，使用时请遵循原仓库许可。
+- 沉浸歌词使用 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major/tree/dee99ca420944f16d0f54c6a318ccfe04f7654ce) 的原版渲染器。见 [AGPL-3.0 许可](vendor/folia/upstream/LICENSE) 和 [来源说明](vendor/folia/README.md)。风格选择器底部提供本模块源码包。
 - 音乐搜索与播放依赖第三方公开接口，仅用于个人学习与在线试听，不提供下载功能。

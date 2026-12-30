@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { MusicTrack } from "../../api/types";
 import { formatMusicTime } from "../../lib/music";
@@ -15,26 +7,13 @@ import type { MusicLibraryApi } from "../../hooks/useMusicLibrary";
 import { PauseIcon, PlayIcon, PlaylistIcon } from "../music/icons";
 import VolumePopover from "../music/VolumePopover";
 import StagePlaylistPanel from "./StagePlaylistPanel";
-import ClassicTheme from "./ClassicTheme";
-import StillTheme from "./StillTheme";
-import TiltTheme from "./TiltTheme";
-import TuneTheme from "./TuneTheme";
-import SonnetTheme from "./SonnetTheme";
-import TemperaTheme from "./TemperaTheme";
-import MachiTheme from "./MachiTheme";
-import NebbiaTheme from "./NebbiaTheme";
+import FoliaFrame from "./FoliaFrame";
 import { BackIcon, CloseIcon, StageThemeIcon, StyleIcon } from "./stageIcons";
 import "../../styles/lyrics-stage.css";
-import "../../styles/lyrics-themes.css";
-
-// 花火、绘光主题体积较大（Pixi.js + 渲染引擎），首屏不加载，切到该主题时再按需拉取
-const HanabiTheme = lazy(() => import("./HanabiTheme"));
-const LumiereTheme = lazy(() => import("./LumiereTheme"));
-
-// 早期移植的三套经典主题：保留居中排版的旧舞台样式
-const LEGACY_THEMES = new Set<StageThemeKey>(["classic", "tilt", "still"]);
 
 interface LyricsStageProps {
+  preview?: boolean;
+  audio?: HTMLAudioElement | null;
   track: MusicTrack;
   lines: StageLine[];
   playing: boolean;
@@ -53,6 +32,8 @@ interface LyricsStageProps {
 
 /** 全屏沉浸歌词舞台：可视化主题 + 底部灵动岛控制台（默认收起为小胶囊，鼠标移入展开） */
 export default function LyricsStage({
+  preview = false,
+  audio = null,
   track,
   lines,
   playing,
@@ -77,15 +58,31 @@ export default function LyricsStage({
     () => typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches,
   );
   const [dockHovered, setDockHovered] = useState(false);
-  const [themeKey, setThemeKey] = useState<StageThemeKey>("hanabi");
+  const [themeKey, setThemeKey] = useState<StageThemeKey>(() => {
+    if (document.documentElement.dataset.motion === "false") return "still";
+    try {
+      const saved = localStorage.getItem("xigua:lyrics-style");
+      const match = STAGE_THEMES.find((item) => item.key === saved);
+      if (match && !preview) return match.key;
+    } catch {
+      /* 禁用存储时仍可切换 */
+    }
+    return preview ? "partita" : "classic";
+  });
+  function selectStyle(key: StageThemeKey) {
+    setThemeKey(key);
+    setPickerOpen(false);
+    if (!preview) {
+      try {
+        localStorage.setItem("xigua:lyrics-style", key);
+      } catch {
+        /* 无存储权限 */
+      }
+    }
+  }
   const [pickerOpen, setPickerOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
-  const [seekVersion, setSeekVersion] = useState(0);
   const [time, setTime] = useState(getTime);
-  const [viewportWidth, setViewportWidth] = useState(() =>
-    typeof window === "undefined" ? 1200 : window.innerWidth,
-  );
-
   // 独立 RAF 时钟：React 状态约 30fps 更新即可，主题画布自己按帧读取 getTime
   useEffect(() => {
     let frame = 0;
@@ -100,12 +97,6 @@ export default function LyricsStage({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [getTime]);
-
-  useEffect(() => {
-    const handleResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => () => window.clearTimeout(hoverCollapseTimerRef.current), []);
 
@@ -147,143 +138,16 @@ export default function LyricsStage({
     if (!playlistOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (playlistPanelRef.current?.contains(target) || playlistButtonRef.current?.contains(target)) return;
+      if (playlistPanelRef.current?.contains(target) || playlistButtonRef.current?.contains(target))
+        return;
       setPlaylistOpen(false);
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [playlistOpen]);
 
-  let activeIndex = -1;
-  for (let index = 0; index < lines.length; index += 1) {
-    if (lines[index].startTime - 0.15 <= time) activeIndex = index;
-    else break;
-  }
-  if (activeIndex >= 0 && time > lines[activeIndex].endTime + 0.45) activeIndex = -1;
-  const activeLine = activeIndex >= 0 ? lines[activeIndex] : null;
-
-  const handleSeek = useCallback(
-    (value: number) => {
-      onSeek(value);
-      setSeekVersion((version) => version + 1);
-    },
-    [onSeek],
-  );
-
   const currentTheme = STAGE_THEMES.find((item) => item.key === themeKey) ?? STAGE_THEMES[0];
-  const isLegacy = LEGACY_THEMES.has(themeKey);
   const progressPercent = duration ? Math.min(100, (Math.min(time, duration) / duration) * 100) : 0;
-  const backgroundStyle = track.cover
-    ? { backgroundImage: `url(${JSON.stringify(track.cover)})` }
-    : undefined;
-
-  const renderLegacyScene = () => {
-    if (!activeLine) {
-      return (
-        <div className="folia-idle">
-          <span className="folia-idle-note" aria-hidden="true">
-            ♪
-          </span>
-          <span>等待下一句歌词</span>
-        </div>
-      );
-    }
-    if (themeKey === "classic") {
-      return (
-        <ClassicTheme
-          key={activeLine.index}
-          activeLine={activeLine}
-          time={time}
-          theme={currentTheme.theme}
-          viewportWidth={viewportWidth}
-        />
-      );
-    }
-    if (themeKey === "tilt") {
-      return (
-        <TiltTheme
-          key={activeLine.index}
-          activeLine={activeLine}
-          time={time}
-          theme={currentTheme.theme}
-          viewportWidth={viewportWidth}
-        />
-      );
-    }
-    return (
-      <StillTheme
-        lines={lines}
-        activeLine={activeLine}
-        theme={currentTheme.theme}
-        onSeek={onSeek}
-      />
-    );
-  };
-
-  const renderFullScene = () => {
-    switch (themeKey) {
-      case "hanabi":
-        return (
-          <Suspense
-            fallback={
-              <div className="folia-idle">
-                <span className="folia-idle-note" aria-hidden="true">
-                  ♪
-                </span>
-                <span>正在点亮花火</span>
-              </div>
-            }
-          >
-            <HanabiTheme
-              track={track}
-              lines={lines}
-              duration={duration}
-              playing={playing}
-              getTime={getTime}
-              seekVersion={seekVersion}
-            />
-          </Suspense>
-        );
-      case "tune":
-        return <TuneTheme track={track} lines={lines} activeLine={activeLine} getTime={getTime} />;
-      case "sonnet":
-        return (
-          <SonnetTheme track={track} lines={lines} activeLine={activeLine} getTime={getTime} />
-        );
-      case "tempera":
-        return (
-          <TemperaTheme track={track} lines={lines} activeLine={activeLine} getTime={getTime} />
-        );
-      case "lumiere":
-        return (
-          <Suspense
-            fallback={
-              <div className="folia-idle">
-                <span className="folia-idle-note" aria-hidden="true">
-                  ♪
-                </span>
-                <span>正在点亮绘光</span>
-              </div>
-            }
-          >
-            <LumiereTheme
-              track={track}
-              lines={lines}
-              duration={duration}
-              playing={playing}
-              getTime={getTime}
-              seekVersion={seekVersion}
-            />
-          </Suspense>
-        );
-      case "machi":
-        return <MachiTheme track={track} lines={lines} activeLine={activeLine} getTime={getTime} />;
-      default:
-        return (
-          <NebbiaTheme track={track} lines={lines} activeLine={activeLine} getTime={getTime} />
-        );
-    }
-  };
 
   // 支持悬停的设备默认收起成小胶囊，移入或打开风格弹层时展开；触屏设备保持展开
   const dockExpanded = !hoverCapable || dockHovered || pickerOpen || playlistOpen;
@@ -306,37 +170,34 @@ export default function LyricsStage({
       aria-modal="true"
       aria-label={`${track.title} 沉浸歌词`}
     >
-      {isLegacy ? (
-        <>
-          <div
-            className={`lyrics-stage-bg${track.cover ? "" : " is-plain"}`}
-            style={backgroundStyle}
-            aria-hidden="true"
+      <main className="lyrics-stage-main">
+        {lines.length ? (
+          <FoliaFrame
+            mode={themeKey}
+            preview={preview}
+            track={track}
+            lines={lines}
+            duration={duration}
+            playing={playing}
+            getTime={getTime}
+            audio={audio}
+            onSeek={onSeek}
+            onDismissPanels={() => {
+              setPickerOpen(false);
+              setPlaylistOpen(false);
+            }}
+            onEscape={() => {
+              if (pickerOpen) setPickerOpen(false);
+              else if (playlistOpen) setPlaylistOpen(false);
+              else onClose();
+            }}
           />
-          <div className="lyrics-stage-veil" aria-hidden="true" />
-        </>
-      ) : null}
-
-      <main className={`lyrics-stage-main${isLegacy ? "" : " is-full"}`}>
-        {isLegacy ? (
-          <div className="folia-stage-scene">{renderLegacyScene()}</div>
         ) : (
-          <div className="stage-theme-shell" key={themeKey}>
-            {renderFullScene()}
-          </div>
+          <span>暂无同步歌词</span>
         )}
-
-        {activeLine?.translation && themeKey !== "still" ? (
-          <p
-            key={`translation-${activeLine.index}`}
-            className={`folia-translation${isLegacy ? "" : " is-floating"}`}
-          >
-            {activeLine.translation}
-          </p>
-        ) : null}
       </main>
 
-      {/* 顶部：仅保留返回舞台按钮 */}
+      {/* 顶部：返回按钮与风格选择器 */}
       <header className="stage-chrome">
         <button
           ref={backButtonRef}
@@ -347,6 +208,49 @@ export default function LyricsStage({
         >
           <BackIcon />
         </button>
+        <div className="stage-style-control">
+          <button
+            type="button"
+            className="stage-cycle"
+            aria-label="上一种风格"
+            onClick={() =>
+              selectStyle(
+                STAGE_THEMES[
+                  (STAGE_THEMES.indexOf(currentTheme) + STAGE_THEMES.length - 1) %
+                    STAGE_THEMES.length
+                ].key,
+              )
+            }
+          >
+            ‹
+          </button>
+          <button
+            ref={styleButtonRef}
+            className="stage-style-name"
+            type="button"
+            aria-label="选择可视化风格"
+            aria-expanded={pickerOpen}
+            onClick={() => {
+              setPickerOpen(!pickerOpen);
+              setPlaylistOpen(false);
+            }}
+          >
+            <StyleIcon />
+            {currentTheme.name}
+          </button>
+          <button
+            type="button"
+            className="stage-cycle"
+            aria-label="下一种风格"
+            onClick={() =>
+              selectStyle(
+                STAGE_THEMES[(STAGE_THEMES.indexOf(currentTheme) + 1) % STAGE_THEMES.length].key,
+              )
+            }
+          >
+            ›
+          </button>
+        </div>
       </header>
 
       {/* 底部灵动岛：默认只显示小胶囊，鼠标移入展开完整播放控制 */}
@@ -391,7 +295,7 @@ export default function LyricsStage({
                 max={duration || 0}
                 step={0.1}
                 value={duration ? Math.min(time, duration) : 0}
-                onChange={(event) => handleSeek(Number(event.target.value))}
+                onChange={(event) => onSeek(Number(event.target.value))}
                 disabled={!duration}
                 aria-label="播放进度"
                 style={{ "--stage-progress": `${progressPercent}%` } as CSSProperties}
@@ -404,12 +308,14 @@ export default function LyricsStage({
           </div>
 
           <div className="stage-dock-actions">
-            <VolumePopover
-              volume={volume}
-              onVolumeChange={onVolumeChange}
-              onToggleMute={onToggleMute}
-              buttonClassName="stage-dock-btn"
-            />
+            {!preview && (
+              <VolumePopover
+                volume={volume}
+                onVolumeChange={onVolumeChange}
+                onToggleMute={onToggleMute}
+                buttonClassName="stage-dock-btn"
+              />
+            )}
             {library ? (
               <button
                 ref={playlistButtonRef}
@@ -426,20 +332,6 @@ export default function LyricsStage({
                 <PlaylistIcon />
               </button>
             ) : null}
-            <button
-              ref={styleButtonRef}
-              type="button"
-              className={`stage-dock-btn${pickerOpen ? " is-active" : ""}`}
-              onClick={() => {
-                setPickerOpen((open) => !open);
-                setPlaylistOpen(false);
-              }}
-              aria-label="选择可视化风格"
-              aria-expanded={pickerOpen}
-              title="选择可视化"
-            >
-              <StyleIcon />
-            </button>
           </div>
         </div>
       </footer>
@@ -479,12 +371,12 @@ export default function LyricsStage({
               return (
                 <button
                   key={item.key}
+                  data-mode={item.key}
                   type="button"
                   className={`stage-picker-item${active ? " is-current" : ""}`}
                   aria-pressed={active}
                   onClick={() => {
-                    setThemeKey(item.key);
-                    setPickerOpen(false);
+                    selectStyle(item.key);
                   }}
                 >
                   <span className="stage-picker-icon">
@@ -500,11 +392,17 @@ export default function LyricsStage({
             })}
           </div>
           <p className="stage-picker-foot">
-            部分风格移植自{" "}
+            原版渲染器{" "}
             <a href="https://github.com/chthollyphile/folia-major" target="_blank" rel="noreferrer">
               Folia
             </a>{" "}
-            · AGPL-3.0
+            · AGPL-3.0 ·{" "}
+            <a
+              href={`${import.meta.env.BASE_URL}folia-stage/source.zip`}
+              download="folia-stage.zip"
+            >
+              下载源码
+            </a>
           </p>
         </div>
       ) : null}

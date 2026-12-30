@@ -1,15 +1,22 @@
-import { useEffect } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { BackTop, Background, Cursor, Footer, Notification } from "animal-island-ui";
-import TipLayer from "../components/common/TipLayer";
-import { ArrowLeftIcon } from "./profile/profileIcons";
+import { Suspense, useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { useSiteTheme } from "./SiteTheme";
+import { Background, BackTop, Notification } from "animal-island-ui";
+import TipLayer from "./common/TipLayer";
+import PageLoader from "./common/PageLoader";
+import SiteHeader from "./profile/SiteHeader";
+import { useSiteMotion } from "../hooks/useSiteMotion";
+import { preloadStaticData } from "../data/staticData";
+import ScrollToTop from "../router/ScrollToTop";
 
 export default function AppShell() {
   const { pathname } = useLocation();
-  const isHome = pathname === "/";
-  const isMusic = pathname === "/music";
-  // 英雄详情返回英雄排行所在的 tab，其余页面返回主页
-  const backTo = pathname.startsWith("/champion/") ? "/arenas?tab=champions" : "/";
+  const { island } = useSiteTheme();
+  const music = pathname === "/music";
+  const effects = useSiteMotion();
+  useEffect(() => {
+    void preloadStaticData().catch(() => undefined);
+  }, []);
 
   // 禁用右键
   useEffect(() => {
@@ -25,25 +32,32 @@ export default function AppShell() {
   }, []);
 
   return (
-    <Cursor type="default" className="app-cursor">
-      <Background type="sprinkles" className="app-bg">
-        <div className={`app-shell${isHome ? " is-home" : ""}${isMusic ? " is-music" : ""}`}>
+    <>
+      <ScrollToTop />
+      {pathname === "/" ? (
+        <Outlet context={effects} />
+      ) : (
+        <div className={music ? "app-shell is-music" : "app-shell is-arena"}>
+          {island && <Background className="island-wallpaper" aria-hidden="true" />}
+          <SiteHeader />
           <main className="site-main">
-            {/* 去掉整条顶栏，功能页只在内容区左上角保留返回按钮 */}
-            {!isHome ? (
-              <Link to={backTo} className="page-back-btn" aria-label="返回">
-                <ArrowLeftIcon />
-                <span>返回</span>
-              </Link>
-            ) : null}
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </main>
-
-          <Footer text="西瓜的家 · 非官方粉丝作品 · 数据来自 AramKit 公开接口" className="site-footer" />
-          <TipLayer />
-          <BackTop />
+          {!music && (
+            <>
+              <footer className="site-footer">
+                西瓜的家 · 非官方粉丝作品 · 数据来自 AramKit 公开接口
+              </footer>
+              <Suspense fallback={null}>
+                <TipLayer />
+              </Suspense>
+              <BackTop />
+            </>
+          )}
         </div>
-      </Background>
-    </Cursor>
+      )}
+    </>
   );
 }
